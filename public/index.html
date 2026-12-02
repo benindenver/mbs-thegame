@@ -1,0 +1,1634 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suite Tycoon · Manhattan Beauty Shop</title>
+<meta name="description" content="Suite Tycoon: build Alisha's chair at Manhattan Beauty Shop into a salon empire. Book clients, set prices, decorate, hire, and try not to grow too fast.">
+<meta property="og:title" content="Suite Tycoon · Manhattan Beauty Shop">
+<meta property="og:description" content="Suite Tycoon: build Alisha's chair at Manhattan Beauty Shop into a salon empire. Book clients, set prices, decorate, hire, and try not to grow too fast.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="mbs-sign.jpg">
+<meta name="theme-color" content="#4a2c1c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%234a2c1c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23e8c46e'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&family=Yellowtail&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* Layout: the salon seen from the front — a wall band (window, wood shelves, plants, owned amenities) over a wood floor of stations, a waiting bench beside it, management tabs below. One committed light look: sage plaster, warm wood, brass. */
+:root {
+  --plaster: #e9eee8;
+  --plaster-2: #dbe3da;
+  --panel: #f7f9f6;
+  --ink: #23302a;
+  --ink-soft: #56655c;
+  --wood: #9a6a45;
+  --wood-dark: #6e4a2f;
+  --leaf: #3f6b4b;
+  --sage: #8fae93;
+  --brass: #b0862f;
+  --sign-gold: #e8c46e;
+  --sign-red: #c4473b;
+  --sign-wood: #4a2c1c;
+  --danger: #b44a3c;
+  --warn: #c27c2c;
+  --display: "Arvo", "Rockwell", "Georgia", serif;
+  --script: "Yellowtail", "Brush Script MT", cursive;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--plaster); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 16px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+small { font-size: 12px; }
+
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(26px, 5vw, 36px); margin: 2px 0 0; line-height: 1.1; }
+h1 span { color: var(--sign-red); }
+.brand { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.logo { height: 84px; width: auto; border-radius: 6px; box-shadow: 0 2px 0 rgba(0,0,0,.25), 0 8px 18px rgba(74,44,28,.3); }
+@media (max-width: 480px) { .logo { height: 64px; } }
+.plaque { height: 58px; width: auto; border-radius: 4px; box-shadow: 0 2px 0 rgba(0,0,0,.3), 0 6px 14px rgba(0,0,0,.25); transform: rotate(-1.5deg); align-self: center; }
+.hero-sign { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 10px 30px rgba(74,44,28,.35); transform: rotate(-1deg); }
+.script { font-family: var(--script); color: var(--leaf); font-size: 24px; text-align: center; line-height: 1; }
+.loc-sign { width: 100%; max-width: 180px; height: auto; border-radius: 4px; }
+.hud { display: flex; flex-wrap: wrap; gap: 8px; }
+.stat { background: var(--panel); border: 1px solid var(--plaster-2); border-radius: 10px; padding: 6px 12px; min-width: 78px; }
+.stat b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat small { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.stat.neg b { color: var(--danger); }
+.daybar { height: 6px; background: var(--plaster-2); border-radius: 99px; overflow: hidden; }
+.daybar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--sage), var(--brass)); }
+
+.floor { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 780px) { .floor { grid-template-columns: minmax(0, 1fr); } }
+.area h2 { font-family: var(--display); font-weight: 400; font-size: 20px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.area h2 small { font-family: var(--body); color: var(--ink-soft); }
+
+.room { border-radius: 16px; overflow: hidden; border: 1px solid var(--plaster-2); }
+.wall { position: relative; background: var(--wallpaint, var(--plaster-2)); padding: 12px 14px 0; min-height: 92px; display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+.window { width: 120px; height: 74px; border: 4px solid #fff; border-bottom: 0; border-radius: 6px 6px 0 0; background: linear-gradient(160deg, #cfe3ea 0%, #eef6f4 55%, #f6efd9 100%); position: relative; flex: none; }
+.window::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 49%, #fff 49% 51%, transparent 51%); }
+.shelf { flex: 1; min-width: 180px; display: grid; gap: 6px; padding-bottom: 8px; }
+.shelf .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-end; border-bottom: 5px solid var(--wood); padding: 0 4px 2px; min-height: 30px; }
+.bottle { width: 10px; border-radius: 3px 3px 1px 1px; }
+.chip { font-size: 11px; background: #fff; border-radius: 6px; padding: 2px 7px; color: var(--wood-dark); white-space: nowrap; }
+.sign { font-family: var(--display); color: var(--wood-dark); font-size: 15px; letter-spacing: .06em; padding-bottom: 10px; }
+.wall .plantpot { width: 40px; flex: none; }
+
+.stations {
+  padding: 14px; min-height: 230px;
+  background: var(--floorpat, repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 64px), linear-gradient(180deg, #a8774f, var(--wood)));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; align-content: start;
+}
+.station { position: relative; background: rgba(247,249,246,.95); border-radius: 12px; padding: 10px; display: grid; gap: 6px; justify-items: center; text-align: center; min-height: 196px; align-content: start; border: 2px solid transparent; }
+.station.target { border-color: var(--brass); cursor: pointer; }
+.station.off { background: rgba(247,249,246,.6); }
+.mirror { width: 60px; height: 16px; border-radius: 9px 9px 2px 2px; background: linear-gradient(180deg, #cfdad6, #f4f7f6); border: 2px solid var(--brass); }
+.who-st { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.station .empty { color: var(--ink-soft); font-size: 13px; margin-top: 24px; }
+.station .seat-here { margin-top: 18px; background: var(--brass); color: #fff; border: 0; border-radius: 99px; padding: 7px 14px; font-weight: 700; }
+.station .svc { font-weight: 700; font-size: 14px; }
+.bar { width: 100%; height: 8px; background: var(--plaster-2); border-radius: 99px; overflow: hidden; display: block; }
+.bar i { display: block; height: 100%; width: 0; background: var(--leaf); border-radius: 99px; }
+.ig { background: #fff; color: var(--ink); border: 1px solid var(--plaster-2); border-radius: 99px; padding: 5px 12px; font-size: 13px; font-weight: 700; }
+.ig:hover { border-color: #b4577a; color: #8e3b5e; }
+.posted { font-size: 12px; color: #8e3b5e; font-weight: 700; }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.swatch { display: grid; gap: 4px; justify-items: center; background: none; border: 0; padding: 4px; font-size: 12px; color: var(--ink-soft); width: 84px; }
+.swatch i { width: 52px; height: 52px; border-radius: 12px; border: 3px solid transparent; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.swatch[aria-pressed="true"] i { border-color: var(--brass); }
+.swatch[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
+.deco h3 { font-family: var(--display); font-weight: 400; font-size: 18px; margin: 4px 0 0; }
+.bowl { width: 64px; flex: none; }
+.stations { position: relative; }
+.mess { position: absolute; inset: 0; pointer-events: none; }
+.sweep { position: absolute; right: 12px; bottom: 12px; z-index: 2; background: var(--panel); border: 2px solid var(--wood-dark); color: var(--wood-dark); border-radius: 99px; padding: 7px 14px; font-weight: 700; }
+.sweep.urgent { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1s ease-in-out infinite; }
+.stations { padding-bottom: 60px !important; }
+.stat.warn b { color: var(--warn); } .stat.bad b { color: var(--danger); }
+.collect { background: var(--sign-wood); color: var(--sign-gold); border: 0; border-radius: 99px; padding: 7px 14px; font-weight: 700; animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.06); } }
+.av { width: 60px; height: 60px; }
+.float { position: absolute; top: 40%; left: 50%; transform: translateX(-50%); font-weight: 700; color: var(--leaf); font-size: 19px; pointer-events: none; animation: rise 1.1s ease-out forwards; white-space: nowrap; }
+.float.bad { color: var(--danger); font-size: 15px; }
+@keyframes rise { to { transform: translate(-50%, -60px); opacity: 0; } }
+
+.bench { background: var(--panel); border-radius: 16px; border: 1px solid var(--plaster-2); padding: 12px; display: grid; gap: 8px; align-content: start; min-height: 320px; }
+.bench .hint { color: var(--ink-soft); font-size: 13px; text-align: center; padding: 30px 8px; }
+.client { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; background: #fff; border: 2px solid var(--plaster-2); border-radius: 12px; padding: 7px 10px; width: 100%; }
+.client:hover { border-color: var(--sage); }
+.client.sel { border-color: var(--brass); background: #fbf7ec; }
+.client .av { width: 44px; height: 44px; }
+.client .nm { min-width: 0; }
+.client .nm b { display: block; }
+.client .nm span { font-size: 13px; color: var(--ink-soft); }
+.client .price { font-weight: 700; font-variant-numeric: tabular-nums; }
+.client .bar { grid-column: 1 / -1; height: 5px; }
+.client .bar i { background: var(--sage); }
+.client .bar i.low { background: var(--danger); }
+.dog { display: inline-block; font-size: 11px; background: var(--plaster); border-radius: 99px; padding: 0 7px; margin-left: 4px; color: var(--wood-dark); font-weight: 500; }
+
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--plaster-2); }
+.tab { background: none; border: 0; padding: 9px 12px; border-bottom: 3px solid transparent; color: var(--ink-soft); font-weight: 500; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--sign-red); }
+.tab .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--danger); margin-left: 5px; vertical-align: middle; }
+.pane { padding-top: 14px; display: grid; gap: 12px; }
+.pane > p { margin: 0; color: var(--ink-soft); max-width: 70ch; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.item { display: grid; gap: 4px; text-align: left; background: var(--panel); border: 1px solid var(--plaster-2); border-radius: 12px; padding: 12px 14px; align-content: start; }
+button.item:not(:disabled):hover { border-color: var(--brass); }
+.item b { font-size: 15px; }
+.item span { font-size: 13px; color: var(--ink-soft); }
+.item em { font-style: normal; font-weight: 700; color: var(--wood-dark); font-variant-numeric: tabular-nums; }
+.item:disabled { cursor: not-allowed; opacity: .55; }
+.item.owned { background: transparent; border-style: dashed; opacity: 1; }
+.item.owned em { color: var(--leaf); }
+.item.on { border-color: var(--leaf); box-shadow: inset 0 0 0 1px var(--leaf); }
+
+.price-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--plaster-2); border-radius: 12px; padding: 10px 14px; }
+.price-row .ctl { display: flex; align-items: center; gap: 6px; }
+.price-row .ctl button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--plaster-2); background: #fff; font-weight: 700; }
+.price-row .ctl b { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; font-size: 17px; }
+.pill { font-size: 12px; font-weight: 700; border-radius: 99px; padding: 3px 10px; white-space: nowrap; }
+.pill.bargain { background: #dfeadf; color: var(--leaf); }
+.pill.fair { background: #e6ece6; color: var(--ink); }
+.pill.premium { background: #f3e8cf; color: #7a5a18; }
+.pill.high { background: #f4dcd7; color: var(--danger); }
+.locked { color: var(--ink-soft); font-size: 13px; }
+
+.person { background: var(--panel); border: 1px solid var(--plaster-2); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+.person header { align-items: center; gap: 8px; }
+.person h4 { margin: 0; font-size: 16px; }
+.person .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 4px 10px; font-size: 13px; }
+.person .facts div span { display: block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.person .facts b { font-variant-numeric: tabular-nums; }
+.person .facts .bad { color: var(--danger); }
+.person ul { margin: 0; padding-left: 16px; font-size: 13px; color: var(--ink-soft); display: grid; gap: 2px; }
+.person ul li.neg { color: var(--danger); }
+.person ul li.pos { color: var(--leaf); }
+.person .act { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border-radius: 99px; padding: 7px 14px; font-weight: 700; border: 1px solid var(--plaster-2); background: #fff; }
+.btn.primary { background: var(--leaf); color: #fff; border-color: var(--leaf); }
+.btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.quote { font-style: italic; color: var(--ink-soft); font-size: 13px; }
+
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 14px; font-size: 14px; max-width: min(520px, calc(100% - 32px)); text-align: center; z-index: 30; }
+.modal { position: fixed; inset: 0; background: rgba(35,48,42,.5); display: grid; place-items: center; padding: 16px; z-index: 20; overflow-y: auto; }
+.card { background: var(--panel); border-radius: 18px; padding: 22px; max-width: 480px; width: 100%; display: grid; gap: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.card h3 { font-family: var(--display); font-weight: 700; font-size: 26px; margin: 0; text-wrap: balance; }
+.card p, .card li { margin: 0; color: var(--ink-soft); }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.card .ln { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--plaster-2); padding: 5px 0; font-variant-numeric: tabular-nums; }
+.card .ln b { color: var(--ink); }
+.card .ln.total { border-bottom: 0; font-size: 17px; }
+.card h5 { margin: 6px 0 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.go { background: var(--leaf); color: #fff; border: 0; border-radius: 99px; padding: 12px 20px; font-weight: 700; font-size: 16px; }
+.divider { text-align: center; color: var(--brass); letter-spacing: .5em; }
+.pos { color: var(--leaf); } .neg { color: var(--danger); }
+footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--ink-soft); }
+footer a { color: var(--sign-red); font-weight: 700; }
+footer button { background: none; border: 0; text-decoration: underline; color: var(--ink-soft); padding: 0; }
+@media (prefers-reduced-motion: reduce) { .collect, .float { animation: none; } }
+/* appointment book */
+.timeline { grid-column: 1 / -1; background: rgba(247,249,246,.96); border-radius: 12px; padding: 12px; display: grid; gap: 8px; position: relative; z-index: 1; }
+.tl-row { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px; align-items: center; }
+.tl-name { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-track { position: relative; height: 42px; border-radius: 8px; border: 1px solid var(--plaster-2); background: repeating-linear-gradient(90deg, var(--plaster-2) 0 1px, transparent 1px var(--hourw, 11.111%)), #fff; }
+.tl-block { position: absolute; top: 3px; bottom: 3px; border: 0; border-radius: 6px; color: #fff; font-size: 11px; font-weight: 700; padding: 0 5px; text-align: left; overflow: hidden; min-width: 0; }
+.tl-block span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-block.gone { opacity: .35; }
+.tl-block.live { box-shadow: inset 0 0 0 2px #fff; }
+.tl-off { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; color: var(--ink-soft); background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(0,0,0,.04) 6px 12px); border-radius: 8px; text-align: center; padding: 0 6px; }
+.tl-hours { position: relative; height: 16px; font-size: 11px; color: var(--ink-soft); }
+.tl-hours span { position: absolute; top: 0; transform: translateX(-50%); }
+.tl-hours span:first-child { transform: none; }
+.tl-now { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--sign-red); border-radius: 2px; pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-soft); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.req { background: #fff; border: 1px solid var(--plaster-2); border-radius: 12px; padding: 10px; display: grid; gap: 6px; }
+.req-top { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.req .av { width: 40px; height: 40px; }
+.req .nm { min-width: 0; }
+.req .nm b { display: block; }
+.req .price { font-weight: 700; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 8px; }
+.tag.reg { background: #f3e8cf; color: #7a5a18; }
+.tag.new { background: #dfeadf; color: var(--leaf); }
+.req-meta { font-size: 13px; color: var(--ink-soft); }
+.req-meta b { color: var(--ink); }
+.req .act { display: flex; gap: 6px; flex-wrap: wrap; }
+.req .btn { padding: 6px 12px; font-size: 13px; }
+.loy { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-soft); }
+.loy .bar { height: 4px; flex: 1; }
+.loy .bar i { background: var(--brass); }
+.cap { font-size: 13px; color: var(--ink-soft); display: grid; gap: 4px; }
+.cap .bar i { background: var(--leaf); }
+.cap.full .bar i { background: var(--danger); }
+.plan-actions { display: grid; gap: 8px; padding-top: 4px; }
+.next { font-size: 12px; color: var(--ink-soft); }
+.statbtn { text-align: left; cursor: pointer; }
+.statbtn:hover { border-color: var(--brass); }
+/* books */
+.mcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.mcard { background: var(--panel); border: 1px solid var(--plaster-2); border-radius: 12px; padding: 12px 14px; }
+.mcard small { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.mcard b { font-size: 24px; font-family: var(--display); font-variant-numeric: tabular-nums; }
+.chartbox { background: var(--panel); border: 1px solid var(--plaster-2); border-radius: 12px; padding: 12px; }
+.chartbox svg { width: 100%; height: auto; display: block; }
+.chartbox text { fill: var(--ink-soft); font-size: 11px; font-family: var(--body); }
+.ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.ledger .col { background: var(--panel); border: 1px solid var(--plaster-2); border-radius: 12px; padding: 10px 14px; }
+.ledger h4 { margin: 0 0 4px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.ledger .ln { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--plaster-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+.ledger .ln:last-child { border-bottom: 0; font-weight: 700; }
+.class-status { font-size: 13px; font-weight: 700; }
+.goal { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--plaster-2); border-radius: 12px; padding: 8px 14px; font-size: 14px; }
+.goal b { font-family: var(--display); color: var(--sign-red); }
+.goal .meter { height: 10px; }
+.goal small { color: var(--ink-soft); white-space: nowrap; }
+@media (max-width: 560px) { .goal { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+.coach { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; background: #fffaf0; border: 2px solid var(--sign-gold); border-radius: 14px; padding: 10px 14px; box-shadow: 0 6px 18px rgba(74,44,28,.12); }
+.coach .av { width: 52px; height: 52px; }
+.coach p { margin: 2px 0 0; font-size: 14px; }
+.coach b.who { font-family: var(--display); font-size: 14px; color: var(--sign-red); }
+@media (max-width: 480px) { .coach { grid-template-columns: 40px minmax(0, 1fr); } .coach .av { width: 40px; height: 40px; } .coach .btn { grid-column: 1 / -1; justify-self: end; } }
+.exam-opts { display: grid; gap: 8px; }
+.exam-opts .btn { text-align: left; font-weight: 500; padding: 10px 14px; border-radius: 12px; }
+.exam-opts .btn:hover { border-color: var(--brass); }
+.steps-done { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
+.steps-done span { background: #dfeadf; color: var(--leaf); font-weight: 700; font-size: 13px; border-radius: 99px; padding: 4px 10px; }
+.miss { color: var(--danger); font-size: 14px; }
+.chapter { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--sign-red); font-weight: 700; text-align: center; }
+.skip { background: none; border: 0; color: var(--ink-soft); text-decoration: underline; font-size: 13px; justify-self: center; }
+.crow { display: grid; grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--plaster-2); border-radius: 12px; padding: 8px 12px; }
+.crow .av { width: 44px; height: 44px; }
+.crow b { display: block; }
+.crow small { color: var(--ink-soft); }
+.crow .loy { min-width: 0; }
+@media (max-width: 720px) { .crow { grid-template-columns: 44px minmax(0, 1fr) auto; } .crow .cstat { grid-column: 2 / -1; } .crow .loywrap { grid-column: 2 / -1; } }
+.clist { display: grid; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips .btn[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.ready { background: var(--panel); border: 2px solid var(--plaster-2); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; }
+.ready.go-ok { border-color: var(--leaf); } .ready.go-risk { border-color: var(--warn); } .ready.go-no { border-color: var(--danger); }
+.ready h4 { margin: 0; font-family: var(--display); font-size: 17px; }
+.meter { position: relative; height: 14px; background: var(--plaster-2); border-radius: 99px; overflow: hidden; }
+.meter i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; }
+.meter i.reg { background: var(--leaf); } .meter i.fresh { background: var(--sage); }
+.meter .mark { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); }
+.verdict { font-weight: 700; } .verdict.ok { color: var(--leaf); } .verdict.risk { color: var(--warn); } .verdict.no { color: var(--danger); }
+.mini-sign { font-family: var(--script); font-size: 22px; color: var(--wood-dark); padding-bottom: 8px; }
+.req.text { border-color: var(--sage); box-shadow: 0 0 0 2px rgba(143,174,147,.35); }
+.bar.exp { height: 4px; }
+.bar.exp i { background: var(--sage); }
+
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+img { max-width: 100%; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img class="logo" src="mbs-sign.jpg" alt="Manhattan Beauty Shop, by appointment only" width="960" height="530">
+      <div>
+        <h1>Suite <span>Tycoon</span></h1>
+        <div class="eyebrow" id="where">Private suite · Lakewood, CO</div>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="stat"><small>Day</small><b id="hDay">1</b></div>
+      <div class="stat"><small>Clock</small><b id="hClock">9:00a</b></div>
+      <button class="stat statbtn" id="pauseBtn" type="button" hidden><small>Game</small><b>Pause</b></button>
+      <button class="stat statbtn" id="cashStat" type="button" data-tab="books" aria-label="Cash on hand. Open the books"><small>Cash</small><b id="hCash">$0</b></button>
+      <button class="stat statbtn" type="button" data-tab="clients" aria-label="Open the client list"><small>Clients</small><b id="hClients">0</b></button>
+      <div class="stat"><small>Rating</small><b id="hRate">4.0 ★</b></div>
+      <div class="stat" id="cleanStat"><small>Cleanliness</small><b id="hClean">Spotless</b></div>
+      <div class="stat" id="energyStat" hidden><small>Energy</small><b id="hEnergy">100%</b></div>
+      <div class="stat" id="moraleStat" hidden><small>Team mood</small><b id="hMorale">Good</b></div>
+    </div>
+  </header>
+  <div class="daybar" aria-hidden="true"><i id="dayFill"></i></div>
+
+  <div class="goal" id="goal" hidden></div>
+  <div class="coach" id="coach" hidden></div>
+  <div class="floor">
+    <section class="area">
+      <h2><span id="roomName">The suite</span> <small id="floorHint"></small></h2>
+      <div class="room">
+        <div class="wall" id="wall"></div>
+        <div class="stations" id="stationsWrap"><canvas class="mess" id="mess" aria-hidden="true"></canvas><div id="stations" style="display:contents"></div><button class="sweep" id="sweepBtn" type="button">Sweep up</button></div>
+      </div>
+    </section>
+    <section class="area">
+      <h2><span id="benchTitle">Waiting</span> <small id="benchCount"></small></h2>
+      <div class="bench" id="bench"></div>
+    </section>
+  </div>
+
+  <section class="area" id="manage">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="pane" id="pane"></div>
+  </section>
+
+  <footer>
+    <span>A little game from <a href="https://manhattanbeautyshop.com" target="_blank" rel="noopener">Manhattan Beauty Shop</a>. Progress saves in this browser. Want the real thing? <a href="https://manhattanbeautyshop.glossgenius.com" target="_blank" rel="noopener">Book with Alisha</a>.</span>
+    <button id="resetBtn" type="button">Start over</button>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden><div class="card" id="modalCard"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+/* ================= tuning ================= */
+let DAY_MIN = 540;            // length of today's day in game minutes (set from the hours)
+const STD_DAY = 540;
+const MPS = 4;                // game minutes per real second
+const SLOT = 15;
+const OVERTIME = 60;
+const SAVE_KEY = 'suite-tycoon-v3';
+const START_CASH = 300;
+
+const SERVICES = {
+  cut:      { name: 'Custom Cut',    base: 45,  min: 45,  mat: 3,   weight: 5, every: 3, color: '#5f8a66' },
+  blowout:  { name: 'Blowout',       base: 35,  min: 30,  mat: 2,   weight: 3, every: 2, color: '#b0862f' },
+  kids:     { name: "Kids' cut",     base: 25,  min: 30,  mat: 1,   weight: 2, every: 4, color: '#7fa38a', note: 'Small ticket, but it keeps whole families booking with you.' },
+  bang:     { name: 'Bang trim',     base: 10,  min: 15,  mat: 0,   weight: 0, every: 2, color: '#a99467', regularOnly: true, note: 'Barely pays. Regulars expect it between cuts.' },
+  color:    { name: 'Color',         base: 95,  min: 120, mat: 22,  weight: 3, every: 4, color: '#8e3b5e', needs: ['colorbar'] },
+  roots:    { name: 'Root touch-up', base: 70,  min: 90,  mat: 14,  weight: 0, every: 3, color: '#a8578a', regularOnly: true, needs: ['colorbar'], note: 'Long for the money, but skip it and color clients drift away.' },
+  balayage: { name: 'Balayage',      base: 185, min: 180, mat: 38,  weight: 2, every: 5, color: '#c0563b', needs: ['colorbar', 'class:color'] },
+  ext:      { name: 'Extensions',    base: 260, min: 210, mat: 110, weight: 1, every: 6, color: '#3f5f8f', needs: ['extkit', 'class:ext'] },
+};
+const MAINT = { cut: 'bang', color: 'roots', balayage: 'roots', ext: 'blowout' };
+const NEED_NAMES = { colorbar: 'a color bar', extkit: 'an extensions kit', 'class:color': 'Color Certification', 'class:ext': 'Extensions Training' };
+
+const STAGES = [
+  { name: 'The suite', where: 'Private suite · Lakewood, CO', rent: 40,  value: 1.0, draw: 1.0 },
+  { name: 'The salon', where: 'Full salon · Lakewood, CO',    rent: 160, value: 1.2, draw: 1.4 },
+];
+const MARKETING = [
+  { name: 'Word of mouth',   cost: 0,   mult: 1.0,  desc: 'Happy clients tell friends. Free, but slow.' },
+  { name: 'Instagram posts', cost: 20,  mult: 1.25, desc: 'Before-and-after photos a few times a week.' },
+  { name: 'Local ads',       cost: 60,  mult: 1.55, desc: 'Google and Instagram ads around Lakewood.' },
+  { name: 'Full campaign',   cost: 140, mult: 1.9,  desc: 'Ads, influencer visits and a referral promo.' },
+];
+const EXPERIENCE = [
+  { id: 'plants', name: 'Plants & wood shelves',       cost: 90,  desc: 'The calm, natural look the suite is known for.' },
+  { id: 'coffee', name: 'Coffee & tea bar',            cost: 70,  desc: 'Something warm while color processes.' },
+  { id: 'treats', name: 'Dog treats & water bowl',     cost: 40,  desc: 'Dogs are welcome. Pup owners tip $5 more.' },
+  { id: 'towel',  name: 'Towel warmer',                cost: 120, desc: 'Hot towels at the shampoo bowl.' },
+  { id: 'sound',  name: 'Sound system & playlist',     cost: 80,  desc: 'Quiet music that fits the room.' },
+  { id: 'charge', name: 'Phone chargers & Wi-Fi',      cost: 50,  desc: 'Nobody frets about a dead battery.' },
+  { id: 'bowl',   name: 'Massage shampoo bowl',        cost: 300, desc: 'Heated, reclining, with a scalp massage.' },
+  { id: 'bubbly', name: 'Bubbly for big appointments', cost: 150, desc: 'A glass for color, balayage and extension clients.' },
+];
+const EQUIP = [
+  { id: 'colorbar', name: 'Color bar',              cost: 120, desc: 'Unlocks Color and Root touch-ups.' },
+  { id: 'shears',   name: 'Pro shears & dryer',     cost: 160, desc: 'Every service runs 10% faster, so you stay on schedule.' },
+  { id: 'booking',  name: 'Online booking & reminder texts', cost: 180, desc: 'No-shows drop from 8% to 3%, and more new clients book.' },
+  { id: 'vacuum',   name: 'Robot vacuum',           cost: 220, desc: 'Picks up clippings on its own. The salon gets messy 40% slower.' },
+  { id: 'extkit',   name: 'Extensions kit',         cost: 350, desc: 'Tools and hair stock for Extensions (also needs the training).', req: 'colorbar' },
+  { id: 'desk',     name: 'Front desk coordinator', cost: 600, desc: 'Seats arriving clients for you.', stage: 1 },
+  { id: 'crew',     name: 'Nightly cleaning crew',  cost: 0, daily: 45, desc: 'Deep clean every night for $45 a day. You open spotless.', stage: 1 },
+];
+// Brand names are fictional placeholders.
+const CLASSES = [
+  { id: 'cut',   name: 'Precision Cutting Intensive', brand: 'Atelier Shears Academy', days: 1, cost: 350,  tol: { cut: 1.15, kids: 1.15, bang: 1.15 }, effect: 'Cuts, kids’ cuts and bang trims: clients accept 15% higher prices. Alisha cuts 10% faster.' },
+  { id: 'blow',  name: 'Velvet Blowout Masterclass',  brand: 'Velvet Pro',             days: 1, cost: 250,  tol: { blowout: 1.2 }, effect: 'Blowouts: clients accept 20% higher prices.' },
+  { id: 'color', name: 'Color Certification',         brand: 'Lumière Professional',   days: 2, cost: 700,  tol: { color: 1.2, roots: 1.2, balayage: 1.2 }, effect: 'Unlocks Balayage. Color services: clients accept 20% higher prices.', req: 'colorbar' },
+  { id: 'ext',   name: 'Hand-tied Extensions Training', brand: 'Silk Weft Co.',        days: 3, cost: 1200, tol: { ext: 1.15 }, effect: 'Required for Extensions (with the kit). Extension clients accept 15% higher prices.' },
+  { id: 'biz',   name: 'Salon Business Bootcamp',     brand: 'Chair to CEO',           days: 2, cost: 500,  tol: {}, effect: 'Marketing reaches 15% further. Team mood recovers faster after drama.' },
+];
+const PAINTS = [
+  { id: 'sage', name: 'Sage plaster', c: '#dbe3da', cost: 0 }, { id: 'linen', name: 'Linen', c: '#ece4d6', cost: 25 },
+  { id: 'blush', name: 'Blush', c: '#efd9d4', cost: 25 }, { id: 'eucalyptus', name: 'Eucalyptus', c: '#b9cbbd', cost: 25 },
+  { id: 'sky', name: 'Morning sky', c: '#d3e0e6', cost: 25 }, { id: 'clay', name: 'Desert clay', c: '#d9b8a0', cost: 35 },
+  { id: 'charcoal', name: 'Moody charcoal', c: '#59605c', cost: 35 },
+];
+const FLOORS = [
+  { id: 'oak', name: 'Warm oak', cost: 0, css: 'repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 64px), linear-gradient(180deg, #a8774f, #9a6a45)' },
+  { id: 'walnut', name: 'Dark walnut', cost: 60, css: 'repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 2px, transparent 2px 56px), linear-gradient(180deg, #6e4a2f, #573a25)' },
+  { id: 'white', name: 'Whitewashed', cost: 60, css: 'repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 70px), linear-gradient(180deg, #d9cfc2, #c8bcad)' },
+  { id: 'check', name: 'Checkerboard', cost: 80, css: 'repeating-conic-gradient(#2c2f2d 0 25%, #e9e4da 0 50%) 0 0 / 48px 48px' },
+  { id: 'terrazzo', name: 'Terrazzo', cost: 90, css: 'radial-gradient(circle at 20% 30%, #c98f63 0 3px, transparent 4px) 0 0 / 40px 40px, radial-gradient(circle at 70% 60%, #6f8f72 0 3px, transparent 4px) 0 0 / 52px 52px, radial-gradient(circle at 40% 80%, #8a8a8a 0 2px, transparent 3px) 0 0 / 30px 30px, #ebe6de' },
+];
+const BOWLS = [
+  { id: 'black', name: 'Classic black', c: '#2b2b2b', cost: 0 }, { id: 'white', name: 'Gallery white', c: '#f4f4f2', cost: 40 },
+  { id: 'blush', name: 'Blush pink', c: '#e3b5ae', cost: 40 }, { id: 'sage', name: 'Sage green', c: '#8fae93', cost: 40 },
+  { id: 'brass', name: 'Brushed brass', c: '#b28a3a', cost: 70 },
+];
+const SALON_COST = 3000, EXPAND_COST = 1800, LOCATION_COST = 9000;
+const LOCATION_NAMES = ['Belmar', 'Highlands', 'Cherry Creek'];
+const NAMES = ['Maya','Jordan','Priya','Elena','Marcus','Tessa','Leah','Sam','Dani','Rosa','Ava','Noah','Grace','Luis','Kira','Hana','Owen','Jade','Nia','Theo','Bea','Mila','Cole','Zoe','Ivy','Remy','Lena','Omar','June','Felix','Ana','Wren','Iris','Max','Lucy','Eli'];
+const STAFF_NAMES = ['Kayla','Jax','Renée','Brooke','Tori','Marco','Sienna','Dev','Paige','Luca','Simone','Avery','Gabe','Nadia','Harper','Quinn','Celeste','Rory'];
+const SKIN = ['#f3d2b8','#e8b98f','#c98f63','#a8714a','#7a4f33','#5a3a26'];
+const HAIR = ['#2b1d16','#4a2f22','#7a4a2a','#b5793f','#d9b26a','#8a8a8a','#1c1c1c'];
+const DYE  = ['#8e3b5e','#c0563b','#3f5f8f','#a8578a','#d98a3a','#5b7f5e','#e0b860'];
+const TOPS = ['#6f8f72','#9a6a45','#3f6b4b','#b28a3a','#56655c','#8e6f9a'];
+
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const money = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const dayOpen = () => (S && S.chapter === 'own' ? S.hours.open : 540);
+function clockAbs(t) { let h = Math.floor(t / 60); const m = t % 60; const ap = h >= 12 ? 'p' : 'a'; if (h > 12) h -= 12; return `${h}:${String(m).padStart(2, '0')}${ap}`; }
+function clock(min) { const t = dayOpen() + Math.round(min); let h = Math.floor(t / 60); const m = t % 60; const ap = h >= 12 ? 'p' : 'a'; if (h > 12) h -= 12; return `${h}:${String(m).padStart(2, '0')}${ap}`; }
+function dur(min) { const h = Math.floor(min / 60), m = min % 60; return h ? `${h} hr${m ? ' ' + m : ''}` : `${m} min`; }
+function weighted(keys) { let r = Math.random() * keys.reduce((a, k) => a + SERVICES[k].weight, 0); for (const k of keys) { r -= SERVICES[k].weight; if (r <= 0) return k; } return keys[0]; }
+function newLook() { return { skin: pick(SKIN), hair: pick(HAIR), top: pick(TOPS), style: Math.floor(Math.random() * 3), dog: Math.random() < 0.18 }; }
+const lookOf = c => ({ skin: c.skin, hair: c.hair, top: c.top, style: c.style, dog: c.dog });
+
+/* ================= state ================= */
+let S;
+const zeroBooks = () => ({ svc: 0, tips: 0, loc: 0, rent: 0, wages: 0, mat: 0, mkt: 0, upg: 0, cls: 0, exp: 0, sev: 0, loanIn: 0, loanPay: 0 });
+const ALISHA = { id: 'alisha', name: 'Alisha', skill: 1, charm: 1, rel: 1, att: 1, wage: 0 };
+function blankToday() { return { requests: 0, booked: 0, declined: 0, noroom: 0, priced: 0, served: 0, rev: 0, tips: 0, mat: 0, capex: 0, left: 0, noshow: 0, complaints: 0, posts: 0, grossed: 0, newRegulars: 0, prebooked: 0, prebooks: 0, idleHrs: 0, idleWage: 0, lost: [], notes: [] }; }
+function seedClients(n) {
+  const favs = ['cut', 'cut', 'blowout', 'kids', 'cut', 'blowout'];
+  return Array.from({ length: n }, (_, i) => {
+    const fav = favs[i % favs.length];
+    return { id: 'c' + i, name: NAMES[i * 5 % NAMES.length], ...newLook(), fav, every: SERVICES[fav].every + Math.floor(rnd(-1, 2)), last: -Math.floor(rnd(0, 5)), lastSvc: fav, loyalty: 0.7, visits: 3, prefTime: pick([0, 60, 120, 180, 240, 300, 360]), spent: 0, since: 0, prebook: null, nudged: -9 };
+  });
+}
+function fresh() {
+  return {
+    day: 1, cash: 150, rating: 4.0, stage: 0, stationCount: 1, owned: {}, classes: {}, classId: null, classStart: 0,
+    mkt: 0, morale: 1, negDays: 0, prices: Object.fromEntries(Object.entries(SERVICES).map(([k, s]) => [k, s.base])),
+    ig: 0, dirt: 0, deco: { paint: 'sage', floor: 'oak', bowl: 'black' }, decoOwned: {},
+    staff: [], candidates: [], locations: [], clients: [], nextId: 100, tab: 'intern', chapter: 'school', seen: {}, startCash: 150,
+    books: zeroBooks(), history: [], loan: null, hours: { open: 540, close: 1080 }, hoursNext: null, energy: 1, sickDay: 0,
+    phase: 'plan', planned: false, requests: [], appts: [], texts: [],
+    time: 0, waiting: [], seats: [null], selected: null, today: blankToday(),
+  };
+}
+const PERSIST = ['day','cash','rating','stage','stationCount','owned','classes','classId','classStart','mkt','morale','negDays','prices','ig','dirt','deco','decoOwned','staff','candidates','locations','clients','nextId','tab','books','history','planned','requests','appts','today','chapter','seen','startCash','loan','hours','hoursNext','energy','sickDay'];
+function save() {
+  try {
+    const o = {}; PERSIST.forEach(k => (o[k] = S[k]));
+    if (S.phase !== 'plan') { o.planned = false; o.requests = []; o.appts = []; o.today = blankToday(); }
+    localStorage.setItem(SAVE_KEY, JSON.stringify(o));
+  } catch (e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null;
+    const o = JSON.parse(raw); if (!o.chapter) o.chapter = 'own';
+    const s = Object.assign(fresh(), o);
+    s.seats = Array(s.stationCount).fill(null); s.phase = 'plan'; s.books = Object.assign(zeroBooks(), s.books);
+    s.clients.forEach(c => { if (SERVICES[c.fav]) c.every = Math.min(c.every, SERVICES[c.fav].every + 1); });
+    s.appts.forEach(a => (a.state = 'booked'));
+    return s;
+  } catch (e) { return null; }
+}
+let running = false, dirty = true, paneDirty = true, lastCashBucket = null, dirtAtClose = 0;
+
+/* ================= rules ================= */
+const tMin = () => S.time * MPS;
+const INTERN = { name: 'Diane\u2019s salon', where: 'Assistant stylist · Lacquer & Lather, Denver', rent: 0, value: 1.0, draw: 1.3 };
+const COMMISSION = 0.45, SUITE_DEPOSIT = 250, LOAN = { amount: 4000, pay: 45, owed: 4800 };
+const isIntern = () => S.chapter === 'intern';
+const stage = () => (isIntern() ? INTERN : STAGES[S.stage]);
+const amenityCount = () => EXPERIENCE.filter(x => S.owned[x.id]).length;
+const needsMet = k => (SERVICES[k].needs || []).every(n => (n.startsWith('class:') ? S.classes[n.slice(6)] : S.owned[n] || (isIntern() && n === 'colorbar')));
+const missing = k => (SERVICES[k].needs || []).filter(n => !(n.startsWith('class:') ? S.classes[n.slice(6)] : S.owned[n])).map(n => NEED_NAMES[n]);
+const unlocked = () => Object.keys(SERVICES).filter(needsMet);
+const classTol = k => CLASSES.filter(c => S.classes[c.id] && c.tol[k]).reduce((a, c) => a * c.tol[k], 1);
+function fairPrice(k) { return SERVICES[k].base * stage().value * (1 + 0.03 * amenityCount()) * (0.85 + 0.15 * S.rating / 4) * classTol(k); }
+const priceRatio = k => S.prices[k] / fairPrice(k);
+function priceTag(k) { const r = priceRatio(k); return r < 0.88 ? ['bargain', 'Bargain'] : r < 1.06 ? ['fair', 'Fair'] : r < 1.25 ? ['premium', 'Premium'] : ['high', 'Too high']; }
+function mktMult() { const m = MARKETING[S.mkt].mult; return (1 + (m - 1) * (1 + S.ig) + S.ig * 0.15) * (S.classes.biz ? 1.15 : 1); }
+const cls = () => CLASSES.find(c => c.id === S.classId);
+const alishaAway = () => !!(S.classId && S.day >= S.classStart && S.day < S.classStart + cls().days);
+function stylistAt(i) { return i === 0 ? ALISHA : S.staff[i - 1] || null; }
+const alishaSick = () => S.chapter === 'own' && S.sickDay === S.day;
+function planOpen(i) { const st = stylistAt(i); return !!st && !st.absent && !(i === 0 && (alishaAway() || alishaSick())); }
+const planStations = () => S.seats.map((_, i) => i).filter(planOpen);
+function stationOpen(i) { const st = stylistAt(i); return planOpen(i) && !(st.lateUntil && tMin() < st.lateUntil); }
+function speedAt(i, svc) {
+  const st = stylistAt(i) || ALISHA;
+  let f = st === ALISHA ? 1 : (1.5 - 0.5 * st.skill) / S.morale;
+  if (S.owned.shears) f *= 0.9;
+  if (st === ALISHA && S.classes.cut && ['cut', 'kids', 'bang'].includes(svc)) f *= 0.9;
+  if (st === ALISHA && S.chapter === 'own') f *= 1 + (1 - S.energy) * 0.5;
+  return f;
+}
+const grace = () => 45 + 4 * amenityCount() + (S.owned.booking ? 10 : 0);
+function cleanLabel() { const d = S.dirt; return d < 0.2 ? 'Spotless' : d < 0.45 ? 'Tidy' : d < 0.7 ? 'Messy' : 'Gross'; }
+const grossF = () => Math.max(0, S.dirt - 0.55) / 0.45;
+function moraleLabel() { const m = S.morale; return m > 1.05 ? 'Great' : m > 0.92 ? 'Good' : m > 0.8 ? 'Tense' : 'Toxic'; }
+function spend(cat, amt) { S.cash -= amt; S.books[cat] += amt; S.today.capex += amt; }
+function perHour(k) { return (S.prices[k] - SERVICES[k].mat) / (SERVICES[k].min / 60); }
+
+/* ================= projections ================= */
+const NET_PER_MIN = 0.95;
+function clientMinPerDay(c) { const f = SERVICES[c.fav], m = MAINT[c.fav] && SERVICES[MAINT[c.fav]]; return (m ? (f.min + m.min) / 2 : f.min) / Math.max(1, c.every) * (0.5 + 0.5 * c.loyalty); }
+const regularMin = () => S.clients.reduce((a, c) => a + clientMinPerDay(c), 0);
+const freshMin = (draw, mkt) => 4.0 * mkt * (0.6 + 0.1 * S.rating) * draw * 55 * 0.85;
+function verdictOf(x, ok, risk) { return x >= ok ? ['ok', 'Ready', 'go-ok'] : x >= risk ? ['risk', 'Risky', 'go-risk'] : ['no', 'Too soon', 'go-no']; }
+function meterHtml(reg, fresh, cap, markAt) {
+  const w = v => Math.min(100, v / cap * 100);
+  return `<div class="meter"><i class="fresh" style="width:${w(reg + fresh)}%"></i><i class="reg" style="width:${w(reg)}%"></i>${markAt ? `<span class="mark" style="left:${w(markAt)}%"></span>` : ''}</div>
+    <div class="legend"><span><i style="background:var(--leaf)"></i>Your regulars ${dur(Math.round(reg / 15) * 15)}</span><span><i style="background:var(--sage)"></i>New clients ${dur(Math.round(fresh / 15) * 15)}</span><span>Chair time ${dur(cap)}</span></div>`;
+}
+function suiteReadiness() {
+  const reg = regularMin(), fresh = freshMin(STAGES[0].draw, 1), cap = STD_DAY, fill = (reg + fresh) / cap;
+  const est = Math.min(reg + fresh, cap) * NET_PER_MIN * 1.12 - STAGES[0].rent;
+  const [cls_, word, box] = verdictOf(fill, 0.6, 0.4);
+  const quote = cls_ === 'ok' ? 'Your book is full enough. Go make that place yours.' : cls_ === 'risk' ? 'You could make it, but there\u2019ll be empty hours and rent every day. I\u2019d build a few more clients first.' : 'Honey, you\u2019d be sitting in an empty suite paying rent. Not yet.';
+  return { reg, fresh, cap, fill, est, cls_, word, box, quote };
+}
+function salonReadiness() {
+  const reg = regularMin(), fresh = freshMin(STAGES[1].draw, mktMult()), demand = reg + fresh, overflow = demand - DAY_MIN;
+  const [cls_, word, box] = verdictOf(overflow / 60, 6, 2);
+  return { reg, fresh, demand, overflow, cls_, word, box };
+}
+const recent = (k, n = 5) => S.history.slice(-n).reduce((a, h) => a + (h[k] || 0), 0);
+
+/* ================= clients ================= */
+function avatar(look, unhappy) {
+  const back = look.style === 0 ? `<path d="M8 21 Q8 6 20 6 Q32 6 32 21 L32 31 Q20 35 8 31Z" fill="${look.hair}"/>` : '';
+  const bun = look.style === 1 ? `<circle cx="20" cy="7" r="5" fill="${look.hair}"/>` : '';
+  const mouth = unhappy ? 'M17 27.5 Q20 25.5 23 27.5' : 'M17 26.5 Q20 28.5 23 26.5';
+  return `<svg class="av" viewBox="0 0 40 40" aria-hidden="true">${back}${bun}<path d="M8 40 Q8 32 20 32 Q32 32 32 40Z" fill="${look.top}"/><circle cx="20" cy="21" r="10" fill="${look.skin}"/><path d="M10 20 Q10 9 20 9 Q30 9 30 20 Q25 13 10 20Z" fill="${look.hair}"/><circle cx="16.5" cy="22.5" r="1.1" fill="#2a2420"/><circle cx="23.5" cy="22.5" r="1.1" fill="#2a2420"/><path d="${mouth}" stroke="#2a2420" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>`;
+}
+function bumpClient(cid, delta) {
+  const c = S.clients.find(x => x.id === cid); if (!c) return null;
+  c.loyalty = clamp(c.loyalty + delta, 0, 1);
+  if (c.loyalty <= 0.001) { S.clients.splice(S.clients.indexOf(c), 1); S.today.lost.push(c.name); toast(`${c.name} found a new stylist.`); return null; }
+  return c;
+}
+
+/* ================= planning ================= */
+function genRequests() {
+  S.requests = []; S.appts = [];
+  if (!planStations().length) return;
+  for (const c of S.clients) {
+    const due = c.prebook ? S.day >= c.prebook : (S.day - c.last >= c.every || (c.nudged === S.day - 1 && Math.random() < 0.75));
+    if (!due) continue;
+    let svc = c.fav;
+    const m = MAINT[c.fav];
+    if (m && c.lastSvc === c.fav && needsMet(m) && Math.random() < 0.65) svc = m;
+    if (!needsMet(svc)) continue;
+    if (c.prebook) {
+      c.prebook = null;
+      const min = SERVICES[svc].min, spot = findSlot(min, c.prefTime) || findSlot(min);
+      const r = { id: 'r' + S.nextId++, client: c.id, regular: true, prebooked: true, name: c.name, svc, look: lookOf(c) };
+      if (spot) { S.appts.push({ ...r, station: spot.station, start: spot.start, dur: min, price: S.prices[svc], state: 'booked' }); S.today.booked++; S.today.prebooked++; }
+      else S.requests.push(r);
+      continue;
+    }
+    const accept = clamp(1.3 - (priceRatio(svc) - 1) * 1.6 * (1.2 - c.loyalty * 0.7), 0.05, 1);
+    if (Math.random() > accept) { S.today.priced++; c.last = S.day; c.loyalty = clamp(c.loyalty - 0.08, 0, 1); continue; }
+    S.requests.push({ id: 'r' + S.nextId++, client: c.id, regular: true, name: c.name, svc, look: lookOf(c) });
+  }
+  const want = 4.0 * mktMult() * (0.6 + 0.1 * S.rating) * stage().draw * (S.owned.booking ? 1.1 : 1) * (0.7 + 0.3 * DAY_MIN / STD_DAY);
+  const n = Math.floor(want * rnd(0.7, 1.3) + Math.random());
+  const pool = unlocked().filter(k => !SERVICES[k].regularOnly);
+  for (let i = 0; i < n; i++) {
+    const svc = weighted(pool);
+    const accept = clamp(1.15 - (priceRatio(svc) - 1) * 1.9 + (S.rating - 4) * 0.2, 0.04, 1);
+    if (Math.random() > accept) { S.today.priced++; continue; }
+    S.requests.push({ id: 'r' + S.nextId++, client: null, regular: false, name: pick(NAMES), svc, look: newLook() });
+  }
+  S.requests.sort(() => Math.random() - 0.5);
+  S.today.requests = S.requests.length + S.today.prebooked;
+}
+function findSlot(min, from = 0) {
+  const n = Math.ceil(min / SLOT), slots = DAY_MIN / SLOT, s0 = Math.ceil(from / SLOT); let best = null;
+  for (const i of planStations()) {
+    const busy = Array(slots).fill(false);
+    S.appts.filter(a => a.station === i && !['noshow', 'left'].includes(a.state)).forEach(a => { for (let s = a.start / SLOT; s < (a.start + a.dur) / SLOT; s++) busy[Math.floor(s)] = true; });
+    for (let s = s0; s + n <= slots; s++) {
+      let ok = true; for (let j = s; j < s + n; j++) if (busy[j]) { ok = false; break; }
+      if (ok) { if (!best || s * SLOT < best.start) best = { station: i, start: s * SLOT }; break; }
+    }
+  }
+  return best;
+}
+function accept(id, quiet) {
+  const k = S.requests.findIndex(r => r.id === id); if (k < 0) return false;
+  const r = S.requests[k], min = SERVICES[r.svc].min, spot = findSlot(min);
+  if (!spot) { if (!quiet) toast('No room left in the book for that one.'); return false; }
+  S.requests.splice(k, 1);
+  S.appts.push({ ...r, station: spot.station, start: spot.start, dur: min, price: S.prices[r.svc], state: 'booked' });
+  S.today.booked++; dirty = true; return true;
+}
+function decline(id, noRoom) {
+  const k = S.requests.findIndex(r => r.id === id); if (k < 0) return;
+  const r = S.requests.splice(k, 1)[0];
+  if (noRoom) S.today.noroom++; else S.today.declined++;
+  if (r.regular) {
+    const c = bumpClient(r.client, r.prebooked ? -0.3 : noRoom ? -0.15 : -0.2);
+    if (c) c.last = S.day - Math.ceil(c.every / 2);
+  }
+  dirty = true;
+}
+function unbook(id) {
+  const k = S.appts.findIndex(a => a.id === id); if (k < 0) return;
+  const a = S.appts.splice(k, 1)[0];
+  S.requests.unshift({ id: a.id, client: a.client, regular: a.regular, name: a.name, svc: a.svc, look: a.look });
+  S.today.booked--; dirty = true;
+}
+function staffMorning() {
+  S.staff.forEach(s => { s.absent = false; s.lateUntil = 0; s.firing = false; });
+  S.staff.forEach(s => {
+    s.log.days++;
+    if (Math.random() < (1 - s.rel) * 0.3) { s.absent = true; s.log.noshow++; note(s, 'Called out this morning. Again.', 'neg'); return; }
+    if (S.staff.length > 1 && Math.random() < (1 - s.att) * 0.45) {
+      const other = pick(S.staff.filter(o => o !== s));
+      const line = pick([`Argued with ${other.name} in the back room.`, 'Talked about a client behind her back.', `Took ${other.name}'s client without asking.`, 'Rolled her eyes when Alisha gave feedback.', `Left her station a mess for ${other.name}.`]);
+      S.morale = clamp(S.morale - 0.06, 0.6, 1.15); note(s, line, 'neg');
+    } else if (Math.random() < s.att * 0.18) {
+      S.morale = clamp(S.morale + 0.03, 0.6, 1.15);
+      note(s, pick(['Brought in coffee for everyone.', 'Covered a shift without being asked.', 'Taught the newer stylists a balayage trick.', 'Stayed late to fit in a bride.']), 'pos');
+    }
+  });
+  if (S.morale < 0.8) {
+    const leaver = S.staff.find(s => s.att > 0.65 && Math.random() < 0.25);
+    if (leaver) {
+      S.today.notes.push({ who: leaver.name, text: 'Gave notice and left: “I can’t keep working around the drama.”', kind: 'neg' });
+      const k = S.staff.indexOf(leaver); S.staff.splice(k, 1); S.seats.splice(k + 1, 1); S.seats.push(null);
+    }
+  }
+  S.morale = clamp(S.morale + (1 - S.morale) * (S.classes.biz ? 0.15 : 0.08), 0.6, 1.15);
+}
+function applyHours() {
+  DAY_MIN = S.chapter === 'own' ? S.hours.close - S.hours.open : STD_DAY;
+  document.documentElement.style.setProperty('--hourw', (100 / (DAY_MIN / 60)).toFixed(3) + '%');
+}
+function beginPlan() {
+  hideModal();
+  if (!S.planned && S.hoursNext) { S.hours = S.hoursNext; S.hoursNext = null; }
+  applyHours();
+  S.phase = 'plan'; running = false; S.time = 0; S.waiting = []; S.selected = null; S.texts = [];
+  S.seats = Array(S.stationCount).fill(null);
+  if (!S.planned) { S.today = blankToday(); staffMorning(); genRequests(); S.planned = true; }
+  dirty = paneDirty = true; save();
+}
+function openSalon() {
+  [...S.requests].forEach(r => decline(r.id, !findSlot(SERVICES[r.svc].min)));
+  S.staff.forEach((s, k) => {
+    if (s.absent) return;
+    if (Math.random() < (1 - s.rel) * 0.45) { s.lateUntil = Math.round(rnd(30, 90) / 5) * 5; s.log.late++; note(s, `Came in ${s.lateUntil} minutes late. Her ${clock(0)} clients waited.`, 'neg'); }
+  });
+  S.phase = 'open'; running = true; last = 0; textTimer = rnd(4, 10); S.texts = []; dirty = paneDirty = true;
+}
+
+/* ================= same-day texts ================= */
+let textTimer = 8;
+const textFrom = () => Math.ceil((tMin() + 20) / SLOT) * SLOT;
+function maybeText() {
+  const now = tMin();
+  if (now > DAY_MIN - 75 || S.texts.length >= 3) return;
+  const due = S.clients.filter(c => S.day - c.last >= c.every - 1 && !S.appts.some(a => a.client === c.id) && !S.texts.some(x => x.client === c.id));
+  let req;
+  if (due.length && Math.random() < 0.4) {
+    const c = pick(due); let svc = c.fav; const m = MAINT[c.fav];
+    if (m && c.lastSvc === c.fav && needsMet(m) && Math.random() < 0.6) svc = m;
+    if (!needsMet(svc)) return;
+    req = { id: 'r' + S.nextId++, client: c.id, regular: true, name: c.name, svc, look: lookOf(c) };
+  } else {
+    const svc = weighted(unlocked().filter(k => !SERVICES[k].regularOnly));
+    if (Math.random() > clamp(1.15 - (priceRatio(svc) - 1) * 1.9 + (S.rating - 4) * 0.2, 0.04, 1)) { S.today.priced++; return; }
+    req = { id: 'r' + S.nextId++, client: null, regular: false, name: pick(NAMES), svc, look: newLook() };
+  }
+  req.sent = now; req.expires = now + 40;
+  S.texts.push(req); S.today.requests++; dirty = true;
+}
+function acceptText(id) {
+  const k = S.texts.findIndex(x => x.id === id); if (k < 0) return;
+  const r = S.texts[k], min = SERVICES[r.svc].min, spot = findSlot(min, textFrom());
+  if (!spot) { toast('No opening left today for that.'); return; }
+  S.texts.splice(k, 1);
+  S.appts.push({ ...r, station: spot.station, start: spot.start, dur: min, price: S.prices[r.svc], state: 'booked' });
+  S.today.booked++; S.seen.texted = 1; toast(`Booked ${r.name} for ${clock(spot.start)}.`); dirty = true;
+}
+function declineText(id, expired) {
+  const k = S.texts.findIndex(x => x.id === id); if (k < 0) return;
+  const r = S.texts.splice(k, 1)[0]; S.seen.texted = 1;
+  if (findSlot(SERVICES[r.svc].min, textFrom())) S.today.declined++; else S.today.noroom++;
+  if (r.regular) { const c = bumpClient(r.client, expired ? -0.12 : -0.15); if (c) c.last = S.day - Math.ceil(c.every / 2); }
+  if (expired) toast(`${r.name} gave up waiting for a reply.`);
+  dirty = true;
+}
+function textsHtml() {
+  return S.texts.map(r => {
+    const s = SERVICES[r.svc], spot = findSlot(s.min, textFrom());
+    return `<div class="req text"><div class="req-top">${avatar(r.look)}<div class="nm"><b>${esc(r.name)}</b><span class="tag ${r.regular ? 'reg' : 'new'}">${r.regular ? 'Regular' : 'New client'}</span> <small class="next">texted ${clock(r.sent)}</small></div><div class="price">${money(S.prices[r.svc])}</div></div>
+      <div class="req-meta">“Any chance you can fit me in today?” <b>${s.name}</b> · ${dur(s.min)}</div>
+      <span class="bar exp"><i id="tx-${r.id}"></i></span>
+      <div class="act"><button class="btn primary" type="button" data-taccept="${r.id}" ${spot ? '' : 'disabled'}>${spot ? 'Book ' + clock(spot.start) + (S.stationCount > 1 ? ' · ' + esc(stylistAt(spot.station).name) : '') : 'No opening'}</button><button class="btn" type="button" data-tdecline="${r.id}">Decline</button></div></div>`;
+  }).join('');
+}
+
+/* ================= the working day ================= */
+let sweepLock = 0, lastToastAt = -99;
+function sweep() {
+  if (S.phase !== 'open' || !running) return;
+  if (S.dirt < 0.05) { toast('The floor is already clean.'); return; }
+  S.dirt = Math.max(0, S.dirt - 0.3); sweepLock = 1.5; S.seen.swept = 1;
+  toast(S.dirt < 0.2 ? 'Spotless again.' : 'Swept up a pile of clippings.'); dirty = true;
+}
+function arrive(a) {
+  const now = tMin();
+  if (Math.random() < (S.owned.booking ? 0.03 : 0.08)) { a.state = 'noshow'; S.today.noshow++; toast(`${a.name} didn't show for ${clock(a.start)}.`); return; }
+  if (Math.random() < grossF() * 0.35) {
+    a.state = 'left'; S.today.grossed++; if (a.regular) bumpClient(a.client, -0.3);
+    toast(`${a.name} took one look at the floor and left.`); return;
+  }
+  a.state = 'waiting'; a.arrived = now; a.deadline = a.start + grace();
+  S.waiting.push(a);
+}
+function seat(id, i) {
+  if (S.seats[i] || !stationOpen(i)) return;
+  const k = S.waiting.findIndex(a => a.id === id); if (k < 0) return;
+  const a = S.waiting.splice(k, 1)[0], st = stylistAt(i), now = tMin();
+  a.state = 'seated'; a.seatedAt = i;
+  a.mood = clamp(1 - Math.max(0, now - a.start) / grace(), 0, 1);
+  a.progress = 0; a.done = false; a.doneAt = 0; a.posted = false;
+  a.need = a.dur * speedAt(i, a.svc) / MPS;
+  const risk = st === ALISHA ? 0.01 + (S.chapter === 'own' ? (1 - S.energy) * 0.15 : 0) : (1 - st.skill) * 0.28 + (1 - st.att) * 0.16;
+  a.complaint = Math.random() < risk;
+  a.dirtyComplaint = !a.complaint && Math.random() < grossF() * 0.35;
+  if (a.dirtyComplaint) a.complaint = true;
+  S.seats[i] = a; S.selected = null; S.seen.seated = 1; dirty = true;
+}
+function tapClient(id) {
+  const a = S.waiting.find(x => x.id === id); if (!a) return;
+  const free = S.seats.map((s, i) => (!s && stationOpen(i) ? i : -1)).filter(i => i >= 0);
+  if (!free.length) { toast('Every open station is busy. They’ll wait a bit.'); return; }
+  if (free.includes(a.station)) return seat(id, a.station);
+  if (free.length === 1) return seat(id, free[0]);
+  S.selected = S.selected === id ? null : id; dirty = true;
+}
+function payFor(a, st) {
+  if (a.complaint) return { price: a.price, tip: 0 };
+  const charm = st === ALISHA ? 1 : (0.6 + 0.5 * st.charm) * S.morale;
+  let tip = a.price * (0.05 + 0.22 * a.mood) * (1 + 0.06 * amenityCount()) * charm * (1 - 0.5 * grossF());
+  if (S.owned.bubbly && ['color', 'balayage', 'ext'].includes(a.svc)) tip *= 1.15;
+  if (a.look.dog && S.owned.treats) tip += 5;
+  return { price: a.price, tip: Math.round(tip) };
+}
+function collect(i, silent) {
+  const a = S.seats[i]; if (!a || !a.done) return;
+  const st = stylistAt(i) || ALISHA, { price: full, tip } = payFor(a, st), mat = isIntern() ? 0 : SERVICES[a.svc].mat;
+  const price = isIntern() ? Math.round(full * COMMISSION) : full;
+  S.cash += price + tip - mat;
+  S.books.svc += price; S.books.tips += tip; S.books.mat += mat;
+  S.today.rev += price; S.today.tips += tip; S.today.mat += mat; S.today.served++;
+  if (a.complaint) {
+    S.today.complaints++; S.rating = Math.max(1, S.rating - 0.12);
+    if (a.dirtyComplaint) { if (!silent) floatText(i, 'Said the salon was dirty', true); }
+    else {
+      if (st !== ALISHA) { st.log.complaints++; note(st, `A client complained about their ${SERVICES[a.svc].name.toLowerCase()}.`, 'neg'); }
+      if (!silent) floatText(i, 'Complaint · no tip', true);
+    }
+  } else {
+    S.rating = Math.min(5, S.rating + (a.mood > 0.5 ? 0.04 : 0.015));
+    if (!silent) floatText(i, '+' + money(price + tip - mat));
+  }
+  let cl = null;
+  if (a.regular) {
+    cl = bumpClient(a.client, a.complaint ? -0.3 : a.mood > 0.5 ? 0.12 : 0.02);
+    if (cl) { cl.visits++; cl.last = S.day; cl.lastSvc = a.svc; cl.hair = a.look.hair; cl.spent = (cl.spent || 0) + full + tip; }
+  } else if (!a.complaint && a.mood > 0.2) {
+    cl = { id: 'c' + S.nextId++, name: a.name, ...a.look, fav: a.svc, every: SERVICES[a.svc].every + Math.floor(rnd(-1, 2)), last: S.day, lastSvc: a.svc, loyalty: 0.65, visits: 1, prefTime: a.start, spent: full + tip, since: S.day, prebook: null, nudged: -9 };
+    S.clients.push(cl);
+    S.today.newRegulars++;
+    if (isIntern() && !silent) toast(`${a.name} asked for your card. They\u2019ll follow you when you open your own place.`);
+  }
+  if (cl && !a.complaint && Math.random() < clamp(0.4 + 0.45 * a.mood + (S.owned.booking ? 0.15 : 0), 0, 0.95)) {
+    cl.prebook = S.day + cl.every; cl.prefTime = a.start; S.today.prebooks++;
+    if (!silent) setTimeout(() => floatText(i, `Pre-booked Day ${cl.prebook}`), 350);
+  }
+  if (st !== ALISHA) { st.log.served++; st.log.tips += tip; }
+  a.state = 'done'; S.seats[i] = null; dirty = true;
+}
+function nudge(id) {
+  const c = S.clients.find(x => x.id === id); if (!c || c.nudged === S.day) return;
+  c.nudged = S.day; c.loyalty = clamp(c.loyalty + 0.03, 0, 1);
+  toast(`You texted ${c.name}. They\u2019ll probably ask for a time tomorrow.`); paneDirty = true; save();
+}
+function post(i) {
+  const a = S.seats[i]; if (!a || !a.done || a.posted || a.complaint) return;
+  a.posted = true; S.today.posts++;
+  S.ig = Math.min(1, S.ig + 0.05); floatText(i, '+ followers'); dirty = true;
+}
+function floatText(i, text, bad) {
+  requestAnimationFrame(() => {
+    const el = document.querySelector(`[data-station="${i}"]`); if (!el) return;
+    const f = document.createElement('span'); f.className = 'float' + (bad ? ' bad' : ''); f.textContent = text; el.appendChild(f);
+    setTimeout(() => f.remove(), 1200);
+  });
+}
+function tick(dt) {
+  const before = tMin();
+  S.time += dt;
+  const now = tMin();
+  if (sweepLock > 0) sweepLock -= dt;
+  S.dirt = Math.min(1, S.dirt + dt * 0.0015 * (S.owned.vacuum ? 0.6 : 1));
+  S.appts.forEach(a => { if (a.state === 'booked' && now >= a.start - 15) { arrive(a); dirty = true; } });
+  textTimer -= dt;
+  if (textTimer <= 0) { maybeText(); textTimer = rnd(10, 22) / Math.sqrt(mktMult() * stage().draw); }
+  [...S.texts].forEach(x => { if (now > x.expires) declineText(x.id, true); });
+  for (let k = S.waiting.length - 1; k >= 0; k--) {
+    const a = S.waiting[k];
+    if (now > a.deadline) {
+      S.waiting.splice(k, 1); a.state = 'left'; S.today.left++; S.rating = Math.max(1, S.rating - 0.15);
+      if (a.regular) bumpClient(a.client, -0.35);
+      if (S.selected === a.id) S.selected = null;
+      toast(`${a.name} waited too long past ${clock(a.start)} and left.`); dirty = true;
+    }
+  }
+  S.seats.forEach((a, i) => {
+    if (!a) return;
+    if (!a.done) {
+      if (i === 0 && sweepLock > 0) return;
+      a.progress += dt;
+      if (a.progress >= a.need) {
+        a.done = true; a.doneAt = S.time; S.seen.done = 1;
+        S.dirt = Math.min(1, S.dirt + ({ cut: 0.09, kids: 0.07, bang: 0.03, blowout: 0.05, color: 0.07, roots: 0.05, balayage: 0.08, ext: 0.1 }[a.svc]) * (S.owned.vacuum ? 0.6 : 1) * (isIntern() ? 0.5 : 0.8));
+        if (!a.complaint && ['color', 'balayage'].includes(a.svc)) a.look.hair = pick(DYE);
+        dirty = true;
+      }
+    } else if (S.time - a.doneAt > 4) collect(i);
+  });
+  S.staff.forEach((s, k) => { if (s.firing && !S.seats[k + 1]) doFire(k); });
+  S.staff.forEach(s => { if (s.lateUntil && before < s.lateUntil && now >= s.lateUntil) dirty = true; });
+  if (S.owned.desk && S.waiting.length) {
+    for (const a of [...S.waiting].sort((x, y) => x.start - y.start)) {
+      const free = S.seats.map((s, i) => (!s && stationOpen(i) ? i : -1)).filter(i => i >= 0);
+      if (!free.length) break;
+      seat(a.id, free.includes(a.station) ? a.station : free[0]);
+    }
+  }
+  const busy = S.seats.some(Boolean) || S.waiting.length || S.appts.some(a => a.state === 'booked');
+  if ((now >= DAY_MIN && !busy) || now >= DAY_MIN + OVERTIME) { S.texts = []; endDay(); }
+}
+
+/* ================= staff ================= */
+const NOTE_POOL = {
+  skill: [['Portfolio is gorgeous. Clean, modern color work.', 'Portfolio is mostly filtered selfies.'], ['Did a flawless test cut on a mannequin.', 'Fumbled the test cut and blamed the shears.']],
+  charm: [['Had me laughing the whole interview.', 'Pretty quiet. Hard to read.'], ['Says her clients follow her everywhere.', 'Never asked a single question about our clients.']],
+  rel:   [['Showed up fifteen minutes early.', 'Rescheduled the interview twice.'], ['Stayed three years at her last salon.', 'Five salons in two years.']],
+  att:   [['Talked about her old team with real warmth.', 'Spent a while trashing her last salon.'], ['Offered to help sweep up after the test cut.', 'Asked how soon she could raise her prices.']],
+};
+function makeCandidate() {
+  const roll = Math.random(); let t;
+  if (roll < 0.18) t = { skill: rnd(.8, 1), charm: rnd(.75, 1), rel: rnd(.4, .8), att: rnd(.05, .3) };
+  else if (roll < 0.33) t = { skill: rnd(.2, .45), charm: rnd(.6, .9), rel: rnd(.7, 1), att: rnd(.8, 1) };
+  else if (roll < 0.45) t = { skill: rnd(.5, .8), charm: rnd(.5, .9), rel: rnd(.05, .35), att: rnd(.4, .8) };
+  else t = { skill: rnd(.35, .95), charm: rnd(.35, .95), rel: rnd(.4, 1), att: rnd(.35, 1) };
+  const years = Math.max(1, Math.round(t.skill * 10 + rnd(-3, 3)));
+  const wage = Math.round((55 + t.skill * 70 + t.charm * 25 + rnd(-10, 10)) / 5) * 5;
+  const traits = Object.keys(NOTE_POOL).sort(() => Math.random() - 0.5).slice(0, 2);
+  const notes = traits.map(tr => { const good = t[tr] > 0.55, truthful = Math.random() < 0.72, pair = pick(NOTE_POOL[tr]); return good === truthful ? pair[0] : pair[1]; });
+  const used = new Set([...S.staff, ...S.candidates].map(x => x.name));
+  const name = pick(STAFF_NAMES.filter(n => !used.has(n))) || pick(STAFF_NAMES);
+  return { id: 's' + S.nextId++, name, years, wage, ...t, notes, log: { served: 0, tips: 0, complaints: 0, noshow: 0, late: 0, days: 0 }, journal: [] };
+}
+function refreshCandidates() { S.candidates = [0, 1, 2].map(makeCandidate); }
+function note(st, text, kind) { st.journal.unshift({ d: S.day, text, kind }); st.journal = st.journal.slice(0, 6); S.today.notes.push({ who: st.name, text, kind }); }
+function hire(id) {
+  if (S.staff.length >= S.stationCount - 1) { toast('Every station already has a stylist. Add stations first.'); return; }
+  const k = S.candidates.findIndex(c => c.id === id); if (k < 0) return;
+  const c = S.candidates.splice(k, 1)[0]; c.hired = S.day; S.staff.push(c);
+  toast(`${c.name} joins the team at ${money(c.wage)} a day. She can take bookings now.`); dirty = paneDirty = true; save();
+}
+let confirmFire = null;
+function fire(id) {
+  const k = S.staff.findIndex(s => s.id === id); if (k < 0) return;
+  if (S.seats[k + 1]) { S.staff[k].firing = true; toast(`${S.staff[k].name} will finish this client, then pack up.`); confirmFire = null; paneDirty = true; return; }
+  doFire(k);
+}
+function doFire(k) {
+  const s = S.staff.splice(k, 1)[0], idx = k + 1;
+  spend('sev', s.wage * 2);
+  S.seats.splice(idx, 1); S.seats.push(null);
+  S.appts.forEach(a => { if (a.station === idx) a.station = -1; else if (a.station > idx) a.station--; });
+  let msg;
+  if (s.att < 0.4) { S.morale = clamp(S.morale + 0.1, 0.6, 1.15); msg = `You let ${s.name} go. The team seems relieved.`; }
+  else if (s.att > 0.7 && s.skill > 0.5) { S.morale = clamp(S.morale - 0.1, 0.6, 1.15); msg = `You let ${s.name} go. People liked her. The team is shaken.`; }
+  else { S.morale = clamp(S.morale - 0.03, 0.6, 1.15); msg = `You let ${s.name} go. Severance: ${money(s.wage * 2)}.`; }
+  confirmFire = null; toast(msg); dirty = paneDirty = true; save();
+}
+
+/* ================= growth, shop, classes ================= */
+function makeManager() { return { name: pick(STAFF_NAMES), q: Math.random() < 0.3 ? rnd(.15, .45) : rnd(.5, 1) }; }
+function openLocation() {
+  if (S.cash < LOCATION_COST || S.locations.length >= LOCATION_NAMES.length) return;
+  spend('exp', LOCATION_COST);
+  const loc = { name: LOCATION_NAMES[S.locations.length], mgr: makeManager(), last: null, days: 0 };
+  confirmGrow = null;
+  S.locations.push(loc); toast(`Manhattan Beauty Shop ${loc.name} is open, run by ${loc.mgr.name}.`); dirty = paneDirty = true; save();
+}
+function replaceManager(i) {
+  const loc = S.locations[i]; if (!loc || S.cash < 500) return;
+  spend('sev', 500); const old = loc.mgr.name; loc.mgr = makeManager();
+  toast(`${old} is out at ${loc.name}. ${loc.mgr.name} takes over.`); paneDirty = true; save();
+}
+function runLocations() {
+  const ks = unlocked(), avgR = ks.map(priceRatio).reduce((a, b) => a + b, 0) / ks.length;
+  return S.locations.map(loc => {
+    const q = loc.mgr.q;
+    loc.days = (loc.days || 0) + 1;
+    const ramp = Math.min(1, 0.3 + 0.07 * loc.days);
+    const rev = ramp * 1150 * (0.6 + 0.1 * S.rating) * (0.8 + 0.2 * mktMult()) * clamp(1.4 - 0.4 * avgR, 0.6, 1.2) * avgR * (0.55 + 0.6 * q) * rnd(0.85, 1.15);
+    let noteText = '', extra = 0;
+    if (q < 0.45 && Math.random() < 0.5) { const n = pick([[`${loc.mgr.name} closed early on a busy Saturday.`, 180], [`${loc.mgr.name} comped six services for friends.`, 260], [`Two stylists threatened to quit over ${loc.mgr.name}'s scheduling.`, 120], [`A one-star review mentions ${loc.mgr.name} by name.`, 90]]); noteText = n[0]; extra = -n[1]; }
+    else if (q > 0.75 && Math.random() < 0.3) { noteText = pick([`${loc.mgr.name} booked a wedding party.`, `${loc.mgr.name} filled every cancellation from the waitlist.`]); extra = 150; }
+    loc.last = { rev: Math.round(rev), profit: Math.round(rev - 820 + extra), note: noteText };
+    return loc;
+  });
+}
+function takeLoan() {
+  if (S.loan || isIntern()) return;
+  S.loan = { owed: LOAN.owed, pay: LOAN.pay }; S.cash += LOAN.amount; S.books.loanIn += LOAN.amount;
+  toast(`The bank deposited ${money(LOAN.amount)}. Payments of ${money(LOAN.pay)} a day start tonight.`); paneDirty = true; save();
+}
+let confirmGrow = null;
+function upgradeToSalon() {
+  if (S.stage !== 0 || S.cash < SALON_COST) return;
+  spend('exp', SALON_COST); S.stage = 1; S.stationCount = 4; S.seats = S.seats.concat([null, null, null]);
+  const stayed = S.clients.filter(c => c.loyalty >= 0.45), gone = S.clients.length - stayed.length;
+  S.clients = stayed; stayed.forEach(c => (c.loyalty = Math.max(0.05, c.loyalty - 0.05)));
+  refreshCandidates(); S.tab = 'team'; confirmGrow = null;
+  toast(`You signed a lease on a full salon. ${gone ? `${gone} less-loyal client${gone > 1 ? 's' : ''} didn\u2019t follow you to the new place.` : 'Every client followed you.'} Now fill those chairs.`); dirty = paneDirty = true; save();
+}
+function expandFloor() {
+  if (S.stage < 1 || S.cash < EXPAND_COST || S.stationCount >= 8) return;
+  spend('exp', EXPAND_COST); S.stationCount += 2; S.seats.push(null, null); confirmGrow = null;
+  toast('Two more stations are ready for stylists.'); dirty = paneDirty = true; save();
+}
+function buy(id) {
+  const u = [...EXPERIENCE, ...EQUIP].find(x => x.id === id);
+  if (!u || S.owned[id] || S.cash < u.cost) return;
+  spend('upg', u.cost); S.owned[id] = true; toast(`${u.name}: done.`); dirty = paneDirty = true; save();
+}
+function enroll(id) {
+  const c = CLASSES.find(x => x.id === id);
+  if (!c || S.classes[id] || S.classId || S.cash < c.cost || (c.req && !S.owned[c.req])) return;
+  spend('cls', c.cost); S.classId = id; S.classStart = S.day + 1;
+  toast(`Alisha is enrolled. ${c.name} starts on Day ${S.day + 1} and runs ${c.days} day${c.days > 1 ? 's' : ''}.`); dirty = paneDirty = true; save();
+}
+function decorate(kind, val) {
+  const list = kind === 'paint' ? PAINTS : kind === 'floor' ? FLOORS : BOWLS;
+  const x = list.find(y => y.id === val); if (!x) return;
+  const key = val + kind;
+  if (!(S.decoOwned[key] || x.cost === 0)) { if (S.cash < x.cost) return; spend('upg', x.cost); S.decoOwned[key] = 1; }
+  S.deco[kind] = val; applyDeco(); dirty = paneDirty = true; renderPane(); save();
+}
+function applyDeco() {
+  const root = document.documentElement.style;
+  root.setProperty('--wallpaint', (PAINTS.find(x => x.id === S.deco.paint) || PAINTS[0]).c);
+  root.setProperty('--floorpat', (FLOORS.find(x => x.id === S.deco.floor) || FLOORS[0]).css);
+}
+
+/* ================= end of day ================= */
+function endDay() {
+  running = false;
+  S.waiting.forEach(a => { a.state = 'left'; S.today.left++; if (a.regular) bumpClient(a.client, -0.25); });
+  S.waiting = [];
+  S.seats.forEach((a, i) => { if (a) { a.done = true; collect(i, true); } });
+  S.staff.filter(s => s.firing).forEach(s => doFire(S.staff.indexOf(s)));
+  S.staff.forEach((s, k) => {
+    if (s.absent) return;
+    const booked = S.appts.filter(a => a.station === k + 1 && ['done', 'seated'].includes(a.state)).reduce((x, a) => x + a.dur, 0);
+    const idle = Math.max(0, DAY_MIN - booked) / 60; S.today.idleHrs += idle; S.today.idleWage += s.wage * idle / 9 * DAY_MIN / STD_DAY;
+  });
+  let loanPaid = 0;
+  if (S.loan) { loanPaid = Math.min(S.loan.pay, S.loan.owed); S.loan.owed -= loanPaid; S.cash -= loanPaid; S.books.loanPay += loanPaid; if (S.loan.owed <= 0) { S.loan = null; S.today.notes.push({ who: 'Bank', text: 'Loan paid off.', kind: 'pos' }); } }
+  [...S.clients].forEach(c => {
+    if (c.prebook || S.appts.some(a => a.client === c.id && a.state === 'done')) return;
+    const over = S.day - (c.last + c.every);
+    if (over > 2) { const kept = bumpClient(c.id, -0.04); if (!kept) S.today.notes.push({ who: c.name, text: 'Went too long without an appointment and found someone else.', kind: 'neg' }); }
+  });
+  const rent = stage().rent, wages = Math.round(S.staff.reduce((a, s) => a + s.wage, 0) * DAY_MIN / STD_DAY) + (S.owned.crew ? 45 : 0), mkt = isIntern() ? 0 : MARKETING[S.mkt].cost;
+  S.cash -= rent + wages + mkt; S.books.rent += rent; S.books.wages += wages; S.books.mkt += mkt;
+  dirtAtClose = S.dirt; S.dirt = S.owned.crew ? 0 : Math.min(1, S.dirt + 0.05);
+  const igBefore = S.ig; S.ig = Math.max(0, S.ig * 0.7);
+  const locs = runLocations(), locProfit = locs.reduce((a, l) => a + l.last.profit, 0);
+  S.cash += locProfit; S.books.loc += locProfit;
+  let energyNote = '';
+  if (S.chapter === 'own') {
+    const off = alishaAway() || alishaSick();
+    S.energy = clamp(off ? S.energy + 0.35 : S.energy + (8 - DAY_MIN / 60) * 0.05 + 0.04 - (t => t.served > 9 ? 0.03 : 0)(S.today), 0, 1);
+    if (!off && S.energy < 0.15) { S.sickDay = S.day + 1; energyNote = 'Alisha is exhausted. She\u2019ll be home sick tomorrow, and her chair can\u2019t take bookings.'; }
+  }
+  let classNote = '';
+  const away = alishaAway();
+  if (S.classId && away && S.day === S.classStart + cls().days - 1) { classNote = `Alisha finished ${cls().name}. ${cls().effect}`; S.classes[S.classId] = true; S.classId = null; }
+  const t = S.today;
+  const income = t.rev + t.tips + locProfit, outgo = rent + wages + mkt + t.mat + t.capex + loanPaid, profit = income - outgo;
+  S.history.push({ day: S.day, income, outgo, profit, noroom: t.noroom, idleHrs: t.idleHrs, served: t.served }); S.history = S.history.slice(-30);
+  S.negDays = S.cash < 0 ? S.negDays + 1 : 0;
+  const over = S.negDays >= 5;
+  const closed = t.requests === 0 && t.served === 0 && (away || alishaSick());
+  const lines = [
+    [isIntern() ? `Your ${COMMISSION * 100}% of services` : 'Services', t.rev], ['Tips', t.tips], ...(isIntern() ? [] : [['Materials', -t.mat], ['Rent', -rent]]),
+    ...(wages ? [[S.owned.crew ? 'Wages & cleaning crew' : 'Team wages', -wages]] : []),
+    ...(mkt ? [[MARKETING[S.mkt].name, -mkt]] : []),
+    ...(t.capex ? [['Upgrades, classes & expansion', -t.capex]] : []),
+    ...(S.locations.length ? [['Other locations', locProfit]] : []),
+    ...(loanPaid ? [['Loan payment', -loanPaid]] : []),
+  ];
+  const floorWord = ['spotless', 'tidy', 'messy', 'gross'][dirtAtClose < 0.2 ? 0 : dirtAtClose < 0.45 ? 1 : dirtAtClose < 0.7 ? 2 : 3];
+  showModal(`<div class="script">Manhattan Beauty Shop</div>
+    ${isIntern() ? `<div class="chapter">Internship · day ${S.day}</div>` : ''}<h3>${over ? 'The bank called' : closed ? `Day ${S.day}: closed${alishaSick() ? ', Alisha was out sick' : ' for class'}` : isIntern() ? 'Done at Diane\u2019s for today' : `Day ${S.day} is a wrap`}</h3>
+    ${classNote ? `<p class="pos"><b>${esc(classNote)}</b></p>` : ''}${energyNote ? `<p class="neg"><b>${energyNote}</b></p>` : ''}
+    ${closed ? '' : `<p>${t.served} appointments done · ${t.noshow} no-show${t.noshow === 1 ? '' : 's'} · ${t.left + t.grossed} walked out${t.complaints ? ` · ${t.complaints} complaint${t.complaints > 1 ? 's' : ''}` : ''}</p>
+    <p>Booking: ${t.requests} requests, ${t.declined} declined, ${t.noroom} didn't fit${t.priced ? `, ${t.priced} more passed on your prices` : ''}.</p>
+    <p>${isIntern() ? 'Clients who\u2019ll follow you' : 'Clients'}: ${S.clients.length}${isIntern() ? '' : ' regulars'}${t.newRegulars ? ` (+${t.newRegulars} new)` : ''}${t.prebooks ? `, ${t.prebooks} pre-booked their next visit` : ''}${t.lost.length ? `. Lost: ${t.lost.map(esc).join(', ')}` : ''}.</p>
+    ${isIntern() ? (() => { const R = suiteReadiness(); return `<p>Projected book in your own suite: <b>${dur(Math.round((R.reg + R.fresh) / 15) * 15)} of 9 hr</b> a day. <span class="verdict ${R.cls_}">${R.word}</span></p>`; })() : ''}
+    ${t.idleHrs >= 1 ? `<p class="neg">Your stylists sat idle ${Math.round(t.idleHrs)} hours. That's about ${money(t.idleWage)} in wages for empty chairs.</p>` : ''}
+    ${S.chapter === 'own' ? `<p>Alisha's energy: <b class="${S.energy < 0.35 ? 'neg' : ''}">${Math.round(S.energy * 100)}%</b> after a ${dur(DAY_MIN)} day.</p>` : ''}
+    <p>Floor was ${floorWord} at closing${S.owned.crew ? '; the crew deep-cleans tonight' : ''}. Instagram: ${t.posts} looks posted, buzz ${Math.round(igBefore * 100)}% → ${Math.round(S.ig * 100)}%.</p>`}
+    <div>${lines.map(([k, v]) => `<div class="ln"><span>${k}</span><b class="${v < 0 ? 'neg' : ''}">${money(v)}</b></div>`).join('')}
+      <div class="ln total"><span>Profit today</span><b class="${profit < 0 ? 'neg' : 'pos'}">${money(profit)}</b></div>
+      <div class="ln total"><span>Cash on hand</span><b class="${S.cash < 0 ? 'neg' : ''}">${money(S.cash)}</b></div></div>
+    ${locs.filter(l => l.last.note).map(l => `<p><b>${l.name}:</b> ${esc(l.last.note)}</p>`).join('')}
+    ${t.notes.length ? `<h5>Notes from the floor</h5><ul>${t.notes.slice(0, 8).map(n => `<li class="${n.kind}"><b>${esc(n.who)}:</b> ${esc(n.text)}</li>`).join('')}</ul>` : ''}
+    <p>${over ? 'Five days in the red. The shop closes its doors. Every great stylist has a first salon that didn’t make it.' : advice(t)}</p>
+    <button class="go" id="${over ? 'overBtn' : 'nextDay'}" type="button">${over ? 'Start fresh' : isIntern() ? `Back to Diane\u2019s for day ${S.day + 1}` : `Plan Day ${S.day + 1}`}</button>`);
+  S.day++; S.planned = false; S.phase = 'plan'; S.appts = []; S.requests = [];
+  if (S.stage >= 1) refreshCandidates();
+  if (!over) save();
+  dirty = paneDirty = true;
+}
+function advice(t) {
+  if (isIntern()) {
+    if (t.left || t.grossed) return 'Diane: \u201cDon\u2019t let people sit there. Seat them on time and keep that floor clean.\u201d';
+    if (t.newRegulars) return `Diane: \u201c${t.newRegulars} of them asked for your card today. That\u2019s how you build a book.\u201d`;
+    return 'Diane: \u201cFill your chair. Every happy client is one more who\u2019ll follow you someday.\u201d';
+  }
+  if (S.chapter === 'own' && S.energy < 0.4) return 'Alisha is running on fumes. Shorter hours for a few days will bring her energy back before she burns out.';
+  if (t.idleWage > 60) return `You paid about ${money(t.idleWage)} for stylists with nothing booked. Grow demand before you hire more.`;
+  if (S.negDays) return `You're in the red. Trim marketing or wages before it's ${5 - S.negDays} more day${5 - S.negDays > 1 ? 's' : ''} of this.`;
+  if (t.noroom >= 2) return `${t.noroom} people couldn't get an appointment. You're out of chair time. ${S.stage === 0 ? 'A full salon with more stations would fix that.' : 'Hire, or add stations.'}`;
+  if (t.left >= 2) return 'People are leaving because you run behind. Book fewer long services back to back, or get faster tools.';
+  if (t.grossed || dirtAtClose > 0.6) return 'The mess cost you clients. Sweep between appointments, or get a robot vacuum.';
+  if (t.lost.length) return 'Losing regulars hurts more than one slow day. Fit in their bang trims and root touch-ups even when they barely pay.';
+  if (t.priced > t.requests / 2 && t.priced > 1) return 'A lot of people passed on your prices. A class raises what they’ll accept, or ease the menu down.';
+  if (t.posts < (t.served - t.complaints) / 2 && t.served > 3) return 'You skipped a lot of Instagram photos. Each posted look makes your marketing work harder.';
+  if (S.staff.some(s => s.log.complaints >= 3 || s.log.noshow >= 2)) return 'Someone on the team keeps showing up in the notes. Check their file.';
+  if (!S.owned.colorbar) return 'A color bar unlocks Color, about twice the money of a cut.';
+  if (S.stage === 0 && S.cash > SALON_COST * 0.6) return 'You are getting close to affording a full salon.';
+  return 'Solid day. Try raising a price a notch and see if bookings hold.';
+}
+
+/* ================= beauty school & graduation ================= */
+const EXAM = [
+  { q: 'Your first client of the day sits down. What comes first?', opts: ['Disinfect your tools and station', 'Start cutting while you chat', 'Shampoo with yesterday\u2019s towel'], a: 0, why: 'Clean tools and a clean station come before every service.' },
+  { q: 'Hair is piling up around your chair. When do you sweep?', opts: ['At the end of the week', 'Between every client', 'Only if someone complains'], a: 1, why: 'Clients notice the floor. Sweep between appointments.' },
+  { q: 'Which of these usually takes the longest in the chair?', opts: ['A bang trim', 'A blowout', 'All-over color'], a: 2, why: 'Color takes about two hours, so it fills a big part of your day.' },
+];
+const PRACTICAL = ['Disinfect the station', 'Drape the client', 'Shampoo', 'Cut', 'Blow-dry & style'];
+let prac = [], pracOrder = [];
+function schoolIntro() {
+  showModal(`<div class="chapter">Chapter one</div><h3>Final week of beauty school</h3>
+    <p>Before anyone pays you to do their hair, you need your license. Pass the written exam and the practical, and you're on your way.</p>
+    <button class="go" id="examStart" type="button">Start the written exam</button>
+    <button class="skip" id="skipTut" type="button">Skip the tutorial and open my own suite</button>`);
+}
+function examQ(i, miss) {
+  const q = EXAM[i];
+  showModal(`<div class="chapter">Written exam · question ${i + 1} of ${EXAM.length}</div><h3>${q.q}</h3>
+    ${miss ? `<p class="miss">Not quite. ${q.why} Try again.</p>` : ''}
+    <div class="exam-opts">${q.opts.map((o, j) => `<button class="btn" type="button" data-exam="${i}:${j}">${o}</button>`).join('')}</div>`);
+}
+function practical(miss) {
+  if (!pracOrder.length) pracOrder = [...PRACTICAL].sort(() => Math.random() - 0.5);
+  const left = pracOrder.filter(x => !prac.includes(x));
+  showModal(`<div class="chapter">Practical exam</div><h3>Show the examiner a full service</h3>
+    <p>Tap the steps in the right order.</p>
+    <div class="steps-done">${prac.map((x, i) => `<span>${i + 1}. ${x}</span>`).join('')}</div>
+    ${miss ? `<p class="miss">${miss}</p>` : ''}
+    <div class="exam-opts">${left.map(x => `<button class="btn" type="button" data-prac="${x}">${x}</button>`).join('')}</div>`);
+}
+function licensed() {
+  showModal(`<div class="chapter">State board results</div><h3>You're licensed!</h3>
+    <p>Diane, who owns Lacquer &amp; Lather in Denver, takes you on as an assistant stylist. Stay as long as you need. She sets the prices and covers rent and products. You keep ${COMMISSION * 100}% of every service plus all your tips.</p>
+    <p><b>Your real goal is winning clients.</b> When someone loves their hair, they ask for your card, and they'll follow you when you open your own place. When your client list could fill a suite, sign a lease. Leave too early and you'll be paying rent on an empty chair.</p>
+    <button class="go" id="internStart" type="button">Start day 1 at Diane's</button>`);
+}
+let confirmLease = false, clientFilter = 'all';
+function graduate() {
+  if (S.cash < SUITE_DEPOSIT) return;
+  const R = suiteReadiness();
+  S.cash -= SUITE_DEPOSIT;
+  const saved = S.cash;
+  const shift = S.day - 1; // today becomes Day 1 of your own suite
+  S.clients.forEach(c => { c.last -= shift; c.since = (c.since || 0) - shift; if (c.prebook) c.prebook -= shift; c.nudged = -9; });
+  const n = S.clients.length;
+  S.chapter = 'own'; S.day = 1; S.energy = 1; S.books = zeroBooks(); S.history = []; S.startCash = saved; S.planned = false; S.dirt = 0; S.tab = 'prices'; S.today = blankToday();
+  save(); dirty = paneDirty = true;
+  showModal(`<div class="chapter">Chapter two</div>
+    <p>At closing, Diane hugs you. \u201c${R.cls_ === 'ok' ? 'You\u2019re ready.' : 'I hope you know what you\u2019re doing.'}\u201d You put down ${money(SUITE_DEPOSIT)} and sign a lease on a small private suite in Lakewood.</p>
+    <p>That weekend, at a garage sale, you spot an old wooden sign:</p>
+    <img class="hero-sign" src="mbs-sign.jpg" alt="Manhattan Beauty Shop, by appointment only" width="960" height="530">
+    <h3>Manhattan Beauty Shop is open</h3>
+    <p><b>${n} client${n === 1 ? '' : 's'}</b> ${n === 1 ? 'is' : 'are'} following you, and you have <b>${money(saved)}</b> left in savings. Your projected book: about ${dur(Math.round((R.reg + R.fresh) / 15) * 15)} of 9 hours a day. Now you set the prices, pay the rent and buy the products. Pricing, marketing, upgrades, classes and decorating are all unlocked.</p>
+    <button class="go" id="startBtn" type="button">Open the appointment book</button>`);
+}
+function skipTutorial() {
+  S = fresh(); S.chapter = 'own'; S.clients = seedClients(6); S.cash = START_CASH; S.startCash = START_CASH; S.tab = 'prices';
+  applyDeco(); applyHours(); dirty = paneDirty = true; save(); intro(false);
+}
+function routeIntro(cont) {
+  if (S.chapter === 'school') return schoolIntro();
+  if (isIntern()) return showModal(`<div class="chapter">Internship · day ${S.day}</div><h3>Back at Diane's</h3><p>${S.clients.length} client${S.clients.length === 1 ? ' has' : 's have'} asked for your card so far.</p><button class="go" id="startBtn" type="button">Open today's book</button>`);
+  intro(cont);
+}
+
+/* ================= coach ================= */
+const DIANE = { skin: '#e8b98f', hair: '#8a8a8a', top: '#c4473b', style: 1, dog: false };
+const TIPS = [
+  { id: 'book', when: () => S.phase === 'plan' && S.requests.length && !S.appts.length, text: 'These are booking requests. Tap <b>Book</b> to put one on your schedule. Longer services fill more of your day.' },
+  { id: 'open', when: () => S.phase === 'plan' && S.appts.length && S.day === 1, text: 'Good. Book whoever you want, then tap <b>Open the doors</b>. Anyone you don\u2019t answer goes to another stylist.' },
+  { id: 'seat', when: () => S.phase === 'open' && S.waiting.length && !S.seen.seated, text: 'Your client is here. Tap them in the <b>Waiting</b> list to seat them.' },
+  { id: 'bar', when: () => S.phase === 'open' && S.seats.some(a => a && !a.done) && !S.seen.done, text: 'The green bar is the service. Run long and your next client waits, and they won\u2019t wait forever.' },
+  { id: 'post', when: () => S.phase === 'open' && S.seats.some(a => a && a.done && !a.posted && !a.complaint), text: 'Done! Tap <b>Snap for Instagram</b> before you collect. Every posted look grows your following.' },
+  { id: 'sweep', when: () => S.phase === 'open' && S.dirt > 0.2 && !S.seen.swept, text: 'Hair is piling up. Tap <b>Sweep up</b> between clients. A messy floor drives people away.' },
+  { id: 'text', when: () => S.phase === 'open' && S.texts.length && !S.seen.texted, text: 'A same-day text! Book it if you have an opening. It expires if you wait too long.' },
+  { id: 'follow', when: () => S.phase === 'plan' && S.day >= 2 && S.clients.length, text: 'Clients who loved their hair asked for your card. Each one books on their own rhythm. Open the <b>Clients</b> tab to see who\u2019s due.' },
+  { id: 'meter', when: () => S.phase === 'plan' && S.day >= 2, text: 'The <b>Internship</b> tab shows how full a suite of your own would be. Leave when your regulars can fill it, not before.' },
+  { id: 'ready', when: () => S.phase === 'plan' && suiteReadiness().fill >= 0.6, text: 'Your book could fill a suite now. Sign a lease from the <b>Internship</b> tab whenever you\u2019re ready.' },
+];
+let coachId = null;
+let paused = false;
+function pauseGame(auto) {
+  if (!running || paused) return;
+  paused = true;
+  showModal(`<div class="chapter">Paused${auto ? ' while you were away' : ''}</div><h3>${isIntern() ? `Internship · day ${S.day}` : `Day ${S.day}`} · ${clock(Math.floor(tMin() / 5) * 5)}</h3>
+    ${goalText() ? `<p>${goalText()}</p>` : ''}
+    <p>${S.waiting.length ? `${S.waiting.length} client${S.waiting.length > 1 ? 's are' : ' is'} waiting to be seated.` : 'Nobody is waiting right now.'} ${S.appts.filter(a => a.state === 'booked').length} more on today's book.</p>
+    <button class="go" id="resumeBtn" type="button">Back to work</button>`);
+}
+function resumeGame() { hideModal(); paused = false; last = 0; }
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(true); });
+window.addEventListener('blur', () => pauseGame(true));
+function goalText() {
+  if (!isIntern()) return '';
+  const R = suiteReadiness();
+  return R.fill >= 0.6 ? 'Your client list could fill a suite. Sign a lease from the <b>Internship</b> tab between days.' : `Goal: win enough clients to fill a suite of your own. You're at <b>${Math.round(R.fill * 100)}%</b> of a full day; about 60% is enough to make it.`;
+}
+let goalKey = '';
+function renderGoal() {
+  const el = $('goal');
+  if (!isIntern()) { if (!el.hidden) el.hidden = true; goalKey = ''; return; }
+  const R = suiteReadiness(), key = Math.round(R.fill * 100) + ':' + S.clients.length;
+  if (key === goalKey) return; goalKey = key;
+  el.innerHTML = `<b>Goal</b><div><div style="margin-bottom:4px">Build a client list that can fill your own suite: <b style="font-family:var(--body);color:var(--ink)">${Math.round(R.fill * 100)}%</b> of a day${R.fill >= 0.6 ? ' · ready when you are' : ' · aim for 60%'}</div>${meterHtml(R.reg, R.fresh, R.cap, R.cap * 0.6)}</div><small>${S.clients.length} client${S.clients.length === 1 ? '' : 's'} following you</small>`;
+  el.hidden = false;
+}
+function renderCoach() {
+  const tip = isIntern() && $('modal').hidden ? TIPS.find(t => !S.seen['tip_' + t.id] && t.when()) : null;
+  const id = tip ? tip.id : null;
+  if (id === coachId) return;
+  coachId = id;
+  const el = $('coach');
+  if (!tip) { el.hidden = true; return; }
+  el.innerHTML = `${avatar(DIANE)}<div><b class="who">Diane</b><p>${tip.text}</p></div><button class="btn" type="button" data-tipok="${tip.id}">Got it</button>`;
+  el.hidden = false;
+}
+
+/* ================= rendering ================= */
+function plant(w) { return `<svg class="plantpot" viewBox="0 0 40 56" aria-hidden="true" style="width:${w}px"><path d="M10 40 h20 l-3 16 h-14z" fill="#b8835a"/><ellipse cx="20" cy="24" rx="15" ry="17" fill="#3f6b4b"/><ellipse cx="12" cy="18" rx="8" ry="5" fill="#5d8a64" transform="rotate(-35 12 18)"/><ellipse cx="28" cy="27" rx="8" ry="5" fill="#5d8a64" transform="rotate(30 28 27)"/><ellipse cx="22" cy="12" rx="6" ry="4" fill="#8fae93"/></svg>`; }
+function bowlSvg() { const c = (BOWLS.find(x => x.id === S.deco.bowl) || BOWLS[0]).c; return `<svg class="bowl" viewBox="0 0 64 56" aria-hidden="true"><rect x="28" y="30" width="8" height="24" rx="2" fill="#8a8a8a"/><path d="M6 14 h52 q0 20 -26 20 q-26 0 -26 -20z" fill="${c}" stroke="rgba(0,0,0,.2)"/><path d="M40 14 v-8 q0 -4 6 -4 h4" stroke="#9a9a9a" stroke-width="3" fill="none"/></svg>`; }
+function renderWall() {
+  const owned = EXPERIENCE.filter(x => S.owned[x.id]).map(x => `<span class="chip">${x.name}</span>`).join('');
+  const certs = CLASSES.filter(c => S.classes[c.id]).map(c => `<span class="chip">✦ ${c.name}</span>`).join('');
+  const bottles = ['#b28a3a', '#6f8f72', '#e7ddc8', '#8e6f9a', '#b28a3a', '#3f6b4b', '#e7ddc8'].map((c, i) => `<span class="bottle" style="height:${14 + (i % 3) * 6}px;background:${c}"></span>`).join('');
+  $('wall').innerHTML = `<div class="window" aria-hidden="true"></div>${isIntern() ? '<div class="mini-sign">Lacquer &amp; Lather</div>' : '<img class="plaque" src="mbs-sign.jpg" alt="" aria-hidden="true">'}
+    <div class="shelf">${S.locations.length ? `<div class="sign">${S.locations.length + 1} locations</div>` : ''}<div class="row">${bottles}${certs}${owned}</div></div>
+    ${bowlSvg()}${S.owned.plants ? plant(44) : ''}${plant(34)}`;
+}
+function timelineHtml(live) {
+  const hrs = Array.from({ length: Math.floor(DAY_MIN / 120) + 1 }, (_, k) => k * 2).filter(h => h * 60 < DAY_MIN).map(h => `<span style="left:${h * 60 / DAY_MIN * 100}%">${clock(h * 60).replace(':00', '')}</span>`).join('');
+  const now = tMin();
+  const rows = S.seats.map((_, i) => {
+    const st = stylistAt(i);
+    const off = !st ? (S.stage ? 'Hire a stylist for this station' : '') : (i === 0 && alishaSick()) ? 'Alisha is home sick' : (i === 0 && alishaAway()) ? `Alisha is at ${cls().name}` : st.absent ? 'Called out today' : '';
+    const blocks = off ? `<div class="tl-off">${esc(off)}</div>` : S.appts.filter(a => a.station === i || (a.station === -1 && i === 0 && false)).map(a => {
+      const gone = ['noshow', 'left'].includes(a.state), isLive = a.state === 'seated';
+      return `<button type="button" class="tl-block${gone ? ' gone' : ''}${isLive ? ' live' : ''}" ${live ? 'tabindex="-1"' : `data-unbook="${a.id}"`} style="left:${a.start / DAY_MIN * 100}%;width:${a.dur / DAY_MIN * 100}%;background:${SERVICES[a.svc].color}" title="${clock(a.start)} · ${esc(a.name)} · ${SERVICES[a.svc].name}" aria-label="${clock(a.start)} ${esc(a.name)}, ${SERVICES[a.svc].name}${live ? '' : '. Tap to move back to requests'}"><span>${esc(a.name)}</span></button>`;
+    }).join('');
+    const nowLine = live && now <= DAY_MIN ? `<i class="tl-now" style="left:${now / DAY_MIN * 100}%"></i>` : '';
+    return `<div class="tl-row"><div class="tl-name">${st ? esc(st.name) : 'Station ' + (i + 1)}</div><div class="tl-track">${blocks}${nowLine}</div></div>`;
+  }).join('');
+  const used = [...new Set(S.appts.map(a => a.svc))];
+  const legend = used.map(k => `<span><i style="background:${SERVICES[k].color}"></i>${SERVICES[k].name}</span>`).join('');
+  return `<div class="timeline"><div class="tl-row"><div></div><div class="tl-hours">${hrs}</div></div>${rows}${legend ? `<div class="legend">${legend}</div>` : ''}</div>`;
+}
+function stationsHtml() {
+  const sel = S.selected, now = tMin();
+  return S.seats.map((a, i) => {
+    const st = stylistAt(i);
+    let inner = `<div class="mirror"></div><div class="who-st">${st ? esc(st.name) + (st === ALISHA ? (isIntern() ? ' · assistant' : ' · owner') : '') : 'Empty station'}</div>`;
+    let cls_ = 'station';
+    if (!st) { inner += `<div class="empty">Hire a stylist<br>in the Team tab</div>`; cls_ += ' off'; }
+    else if (i === 0 && (alishaAway() || alishaSick())) { inner += `<div class="empty">${alishaSick() ? 'Home sick' : 'At class today'}</div>`; cls_ += ' off'; }
+    else if (st.absent) { inner += `<div class="empty">Called out</div>`; cls_ += ' off'; }
+    else if (st.lateUntil && now < st.lateUntil) { inner += `<div class="empty">Running late…<br>in by ${clock(st.lateUntil)}</div>`; cls_ += ' off'; }
+    else if (!a) {
+      if (sel) { inner += `<button class="seat-here" type="button" data-seatat="${i}">Seat here</button>`; cls_ += ' target'; }
+      else inner += `<div class="empty">Open</div>`;
+    } else {
+      inner += avatar(a.look, a.done && a.complaint) + `<div><div class="svc">${SERVICES[a.svc].name}</div><small>${esc(a.name)}${a.look.dog ? '<span class="dog">+ pup</span>' : ''}</small></div>`;
+      inner += a.done ? `${a.complaint ? '' : a.posted ? '<span class="posted">Posted to Instagram</span>' : `<button class="ig" type="button" data-post="${i}">Snap for Instagram</button>`}<button class="collect" type="button" data-collect="${i}">${a.complaint ? 'Check out' : 'Collect ' + money(a.price)}</button>` : `<span class="bar"><i id="prog-${i}"></i></span><small class="next">Booked until ${clock(a.start + a.dur)}</small>`;
+    }
+    const nx = S.appts.filter(x => (x.station === i) && (x.state === 'booked' || x.state === 'waiting')).sort((x, y) => x.start - y.start)[0];
+    if (st && nx) inner += `<small class="next">Next: ${clock(nx.start)} ${esc(nx.name)}</small>`;
+    if (st && st.firing) inner += `<small class="neg">Last client</small>`;
+    return `<div class="${cls_}" data-station="${i}">${inner}</div>`;
+  }).join('');
+}
+function requestsHtml() {
+  const open = planStations();
+  const bookedMin = S.appts.reduce((a, x) => a + x.dur, 0), capMin = open.length * DAY_MIN;
+  if (!open.length) {
+    return `<div class="hint">${alishaSick() ? 'Alisha is home sick today. With nobody else on the floor, the suite is closed. Rent still comes due.' : alishaAway() ? `Alisha is at <b>${esc(cls().name)}</b> today (day ${S.day - S.classStart + 1} of ${cls().days}). With nobody else on the floor, the suite is closed. Rent still comes due.` : 'Nobody is on the floor today.'}</div>
+      <div class="plan-actions"><button class="go" id="skipBtn" type="button">Close for the day</button></div>`;
+  }
+  const full = bookedMin / capMin > 0.9;
+  let h = `<div class="cap${full ? ' full' : ''}"><span>Chair time booked: <b>${dur(bookedMin)}</b> of ${dur(capMin)}</span><span class="bar"><i style="width:${Math.min(100, bookedMin / capMin * 100)}%"></i></span></div>`;
+  if (!S.requests.length) h += `<div class="hint">${S.appts.length ? 'Every request is answered.' : 'No booking requests today. Marketing and Instagram bring in more.'}</div>`;
+  h += S.requests.map(r => {
+    const s = SERVICES[r.svc], spot = findSlot(s.min), c = r.regular ? S.clients.find(x => x.id === r.client) : null;
+    const where = spot ? `Book ${clock(spot.start)}${open.length > 1 ? ' · ' + esc(stylistAt(spot.station).name) : ''}` : 'No room';
+    return `<div class="req">
+      <div class="req-top">${avatar(r.look)}<div class="nm"><b>${esc(r.name)}${r.look.dog ? '<span class="dog">+ pup</span>' : ''}</b><span class="tag ${r.regular ? 'reg' : 'new'}">${r.regular ? 'Regular' : 'New client'}</span></div><div class="price">${money(S.prices[r.svc])}</div></div>
+      <div class="req-meta"><b>${s.name}</b> · ${dur(s.min)} · materials ${money(s.mat)} · <b>${money(perHour(r.svc))}/hr</b></div>
+      ${s.note && r.regular ? `<div class="quote">${s.note}</div>` : ''}
+      ${c ? `<div class="loy">Loyalty <span class="bar"><i style="width:${c.loyalty * 100}%"></i></span></div>` : ''}
+      <div class="act"><button class="btn primary" type="button" data-accept="${r.id}" ${spot ? '' : 'disabled'}>${where}</button><button class="btn" type="button" data-decline="${r.id}">Decline</button></div></div>`;
+  }).join('');
+  h += `<div class="plan-actions">${S.requests.length ? '<button class="btn" type="button" id="acceptAll">Book everything that fits</button>' : ''}<button class="go" id="openBtn" type="button">Open the doors at 9:00</button>${S.requests.length ? '<small style="color:var(--ink-soft);text-align:center">Unanswered requests count as declined.</small>' : ''}</div>`;
+  return h;
+}
+function waitingHtml() {
+  const t = textsHtml();
+  const more = S.appts.some(a => a.state === 'booked');
+  if (!S.waiting.length) {
+    const nx = S.appts.filter(a => a.state === 'booked').sort((a, b) => a.start - b.start)[0];
+    return t + `<div class="hint">${nx ? `Nobody here yet. Next up: <b>${esc(nx.name)}</b> at ${clock(nx.start)}.${!t && !S.seats.some(Boolean) ? '<br>Fast-forwarding…' : ''}` : 'That’s everyone on the book today.'}</div>` + (!more && !S.seats.some(Boolean) ? '<div class="plan-actions"><button class="go" id="closeEarly" type="button">Close up for the day</button></div>' : '');
+  }
+  return t + S.waiting.map(a => `
+    <button class="client${S.selected === a.id ? ' sel' : ''}" type="button" data-seat="${a.id}" aria-label="Seat ${esc(a.name)}, ${clock(a.start)} ${SERVICES[a.svc].name}">
+      ${avatar(a.look)}
+      <span class="nm"><b>${esc(a.name)}${a.look.dog ? '<span class="dog">+ pup</span>' : ''}</b><span>${clock(a.start)} · ${SERVICES[a.svc].name}${a.station >= 0 && stylistAt(a.station) && S.stationCount > 1 ? ' · ' + esc(stylistAt(a.station).name) : ''}</span></span>
+      <span class="price">${money(a.price)}</span>
+      <span class="bar"><i id="pat-${a.id}"></i></span>
+    </button>`).join('');
+}
+function render() {
+  const plan = S.phase === 'plan';
+  $('roomName').textContent = plan ? `Appointment book · ${isIntern() ? `internship day ${S.day}` : `Day ${S.day}`}` : stage().name;
+  $('where').textContent = stage().where;
+  $('floorHint').textContent = plan ? 'Tap a booking to move it back' : S.selected ? 'Now pick a station' : 'Tap an arrived client to seat them';
+  renderWall();
+  $('stations').innerHTML = plan ? timelineHtml(false) : stationsHtml() + timelineHtml(true);
+  $('benchTitle').textContent = plan ? 'Booking requests' : 'Waiting';
+  $('benchCount').textContent = plan ? `${S.requests.length} to answer` : `${S.waiting.length} here${S.texts.length ? ` · ${S.texts.length} text${S.texts.length > 1 ? 's' : ''}` : ''}`;
+  $('bench').innerHTML = plan ? requestsHtml() : waitingHtml();
+  $('moraleStat').hidden = S.stage < 1 || isIntern();
+  $('energyStat').hidden = S.chapter !== 'own';
+  $('sweepBtn').hidden = plan;
+  dirty = false;
+}
+
+const TABS = [
+  { id: 'intern', name: 'Internship' },
+  { id: 'prices', name: 'Menu & prices' },
+  { id: 'marketing', name: 'Marketing' },
+  { id: 'experience', name: 'Client experience' },
+  { id: 'decorate', name: 'Decorate' },
+  { id: 'equipment', name: 'Equipment' },
+  { id: 'classes', name: 'Classes' },
+  { id: 'team', name: 'Team', show: () => S.stage >= 1, alert: () => S.staff.some(s => s.log.complaints >= 3 || s.log.noshow >= 2 || s.log.late >= 3) },
+  { id: 'clients', name: 'Clients' },
+  { id: 'hours', name: 'Hours' },
+  { id: 'books', name: 'Books' },
+  { id: 'growth', name: 'Grow the business' },
+];
+function tabAllowed(t) { return isIntern() ? ['intern', 'clients', 'books'].includes(t.id) : t.id !== 'intern' && (!t.show || t.show()); }
+function renderTabs() {
+  if (!TABS.some(t => t.id === S.tab && tabAllowed(t))) S.tab = isIntern() ? 'intern' : 'prices';
+  $('tabs').innerHTML = TABS.filter(tabAllowed).map(t => `<button class="tab" role="tab" type="button" data-tab="${t.id}" aria-selected="${S.tab === t.id}">${t.name}${t.alert && t.alert() ? '<span class="dot" aria-label="needs attention"></span>' : ''}</button>`).join('');
+}
+function itemBtn(x) {
+  const owned = !!S.owned[x.id];
+  return `<button class="item${owned ? ' owned' : ''}" type="button" data-buy="${x.id}" ${owned || S.cash < x.cost ? 'disabled' : ''}><b>${x.name}</b><span>${x.desc}</span><em>${owned ? 'Owned' : x.daily ? money(x.daily) + ' / day' : money(x.cost)}</em></button>`;
+}
+function personCard(s) {
+  const L = s.log, avg = L.served ? L.tips / L.served : 0, confirming = confirmFire === s.id;
+  return `<div class="person"><header><h4>${esc(s.name)}</h4><span class="pill fair">${money(s.wage)} / day</span></header>
+    <div class="facts"><div><span>Days here</span><b>${L.days}</b></div><div><span>Clients</span><b>${L.served}</b></div><div><span>Avg tip</span><b>${money(avg)}</b></div>
+      <div><span>Complaints</span><b class="${L.complaints >= 2 ? 'bad' : ''}">${L.complaints}</b></div><div><span>Call-outs</span><b class="${L.noshow >= 1 ? 'bad' : ''}">${L.noshow}</b></div><div><span>Late</span><b class="${L.late >= 2 ? 'bad' : ''}">${L.late}</b></div></div>
+    ${s.journal.length ? `<ul>${s.journal.slice(0, 4).map(j => `<li class="${j.kind}">Day ${j.d}: ${esc(j.text)}</li>`).join('')}</ul>` : '<div class="quote">Nothing in the file yet.</div>'}
+    <div class="act">${s.firing ? '<small class="neg">Finishing last client</small>' : confirming ? `<button class="btn danger" type="button" data-fire="${s.id}">Yes, let ${esc(s.name)} go · ${money(s.wage * 2)}</button><button class="btn" type="button" data-cancel="1">Keep</button>` : `<button class="btn" type="button" data-askfire="${s.id}">Let go…</button>`}</div></div>`;
+}
+function chartSvg() {
+  const H = S.history.slice(-14);
+  if (!H.length) return '<p class="quote">Your daily profit shows up here after your first day.</p>';
+  const W = 600, Ht = 170, padL = 52, padB = 22, padT = 10, iw = W - padL - 8, ih = Ht - padB - padT;
+  const max = Math.max(50, ...H.map(h => h.profit)), min = Math.min(0, ...H.map(h => h.profit));
+  const y = v => padT + (max - v) / (max - min) * ih, bw = iw / 14;
+  const bars = H.map((h, i) => { const x = padL + i * bw + 3, y0 = y(0), y1 = y(h.profit); return `<rect x="${x}" y="${Math.min(y0, y1)}" width="${bw - 6}" height="${Math.max(1, Math.abs(y1 - y0))}" rx="3" fill="${h.profit >= 0 ? '#3f6b4b' : '#b44a3c'}"><title>Day ${h.day}: ${money(h.profit)}</title></rect><text x="${x + (bw - 6) / 2}" y="${Ht - 6}" text-anchor="middle">${h.day}</text>`; }).join('');
+  const ticks = [max, 0, ...(min < 0 ? [min] : [])].map(v => `<line x1="${padL}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}" stroke="#dbe3da"/><text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end">${money(v)}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Daily profit, last ${H.length} days">${ticks}${bars}</svg>`;
+}
+function renderPane() {
+  renderTabs();
+  let h = '';
+  if (S.tab === 'intern') {
+    const R = suiteReadiness();
+    h = `<div class="mcards"><div class="mcard"><small>Internship day</small><b>${S.day}</b></div><div class="mcard"><small>Clients who'll follow you</small><b>${S.clients.length}</b></div><div class="mcard"><small>Savings</small><b>${money(S.cash)}</b></div></div>
+      <div class="ready ${R.box}"><h4>Could you fill your own suite? <span class="verdict ${R.cls_}">${R.word}</span></h4>
+        ${meterHtml(R.reg, R.fresh, R.cap, R.cap * 0.6)}
+        <span style="font-size:14px">Rent would be ${money(STAGES[0].rent)} a day. At this book, you'd clear about <b class="${R.est < 0 ? 'neg' : ''}">${money(R.est)}</b> a day.</span>
+        <div class="quote">Diane: \u201c${R.quote}\u201d</div>
+        <div class="act">${confirmLease
+          ? `<button class="btn ${R.cls_ === 'ok' ? 'primary' : 'danger'}" type="button" data-leaseok="1">Yes, sign the lease · ${money(SUITE_DEPOSIT)} deposit</button><button class="btn" type="button" data-leasecancel="1">Not yet</button>`
+          : `<button class="btn primary" type="button" data-lease="1" ${S.cash < SUITE_DEPOSIT || S.phase !== 'plan' ? 'disabled' : ''}>Sign a lease on my own suite</button>${S.cash < SUITE_DEPOSIT ? `<small class="locked">Save ${money(SUITE_DEPOSIT)} for the deposit first.</small>` : S.phase !== 'plan' ? '<small class="locked">You can sign between days.</small>' : ''}`}</div></div>
+      <p>Diane sets the prices, buys the products and pays the rent. You keep ${COMMISSION * 100}% of each service plus your tips. Pricing, marketing, upgrades, classes and decorating unlock when you open your own suite.</p>`;
+  } else if (S.tab === 'hours') {
+    const H = S.hoursNext || S.hours, len = (H.close - H.open) / 60;
+    const opens = [420, 480, 540, 600, 660], closes = [960, 1020, 1080, 1140, 1200, 1260];
+    const chip = (kind, m, cur) => `<button class="btn" type="button" data-h${kind}="${m}" aria-pressed="${cur === m}">${clockAbs(m)}</button>`;
+    const drain = (8 - len) * 0.05 + 0.04;
+    h = `<p>Set when the suite is open. A longer day means more chair time, more people who can fit you in, and more texts you can say yes to. But Alisha gets tired: she works slower, makes more mistakes, and if she runs herself down she'll be out sick. ${S.staff.length ? 'Stylists are paid for the hours you\u2019re open. ' : ''}Changes start tomorrow.</p>
+      <div class="ready"><h4>Alisha's energy: ${Math.round(S.energy * 100)}%</h4><span class="bar"><i style="width:${S.energy * 100}%;background:${S.energy < 0.35 ? 'var(--danger)' : S.energy < 0.6 ? 'var(--warn)' : 'var(--leaf)'}"></i></span>
+        <span style="font-size:14px">At ${len} hours a day she ${drain >= 0 ? `recovers about ${Math.round(drain * 100)}% a night` : `loses about ${Math.round(-drain * 100)}% a day`}.</span></div>
+      <h3 style="font-family:var(--display);font-weight:400;font-size:18px;margin:4px 0 0">Opening time</h3><div class="chips">${opens.map(m => chip('open', m, H.open)).join('')}</div>
+      <h3 style="font-family:var(--display);font-weight:400;font-size:18px;margin:4px 0 0">Closing time</h3><div class="chips">${closes.map(m => chip('close', m, H.close)).join('')}</div>
+      <p><b>${S.hoursNext ? 'Starting tomorrow' : 'Current hours'}: ${clockAbs(H.open)} to ${clockAbs(H.close)}, ${len} hours.</b>${S.hoursNext ? ` Today is still ${clockAbs(S.hours.open)} to ${clockAbs(S.hours.close)}.` : ''}</p>`;
+  } else if (S.tab === 'clients') {
+    const rows = S.clients.map(c => {
+      const next = c.prebook || c.last + c.every, diff = next - S.day, today = S.appts.some(a => a.client === c.id && !['noshow', 'left'].includes(a.state));
+      const kind = today ? 'today' : c.prebook ? 'pre' : diff < 0 ? 'over' : diff === 0 ? 'due' : 'later';
+      return { c, next, diff, kind };
+    });
+    const counts = k => rows.filter(x => x.kind === k).length;
+    const F = clientFilter, shown = rows.filter(x => F === 'all' || x.kind === F || (F === 'due' && x.kind === 'today')).sort((a, b) => a.next - b.next);
+    const chip = (k, label, n) => `<button class="btn" type="button" data-cfilter="${k}" aria-pressed="${F === k}">${label}${n !== undefined ? ` · ${n}` : ''}</button>`;
+    h = `<p>Every regular books on their own rhythm. Clients who pre-book at checkout go straight into your book on their day, at their usual time. Clients who go overdue slowly drift away, so text them to rebook. ${isIntern() ? 'These are the people who\u2019ll follow you to your own suite.' : ''}</p>
+      <div class="chips">${chip('all', 'Everyone', rows.length)}${chip('today', 'On today\u2019s book', counts('today'))}${chip('pre', 'Pre-booked', counts('pre'))}${chip('due', 'Due today', counts('due'))}${chip('over', 'Overdue', counts('over'))}</div>
+      <div class="clist">${shown.length ? shown.map(({ c, next, diff, kind }) => {
+        const status = kind === 'today' ? '<span class="pill bargain">On today\u2019s book</span>' : kind === 'pre' ? `<span class="pill premium">Pre-booked · Day ${next} · ${clock(c.prefTime)}</span>` : kind === 'over' ? `<span class="pill high">Overdue ${-diff} day${diff === -1 ? '' : 's'}</span>` : kind === 'due' ? '<span class="pill fair">Due today</span>' : `<span class="pill fair">Due in ${diff} day${diff === 1 ? '' : 's'}</span>`;
+        const canNudge = (kind === 'over' || kind === 'due') && c.nudged !== S.day;
+        return `<div class="crow">${avatar(c)}<div><b>${esc(c.name)}${c.look ? '' : ''}</b><small>${SERVICES[c.fav].name}${MAINT[c.fav] ? ' + ' + SERVICES[MAINT[c.fav]].name.toLowerCase() : ''} · every ${c.every} days</small></div>
+          <div class="cstat">${status}</div>
+          <div class="loywrap"><div class="loy">Loyalty <span class="bar"><i style="width:${c.loyalty * 100}%"></i></span></div><small>${c.visits} visit${c.visits === 1 ? '' : 's'} · ${money(c.spent || 0)} spent</small></div>
+          <div>${canNudge ? `<button class="btn" type="button" data-nudge="${c.id}">Text to rebook</button>` : c.nudged === S.day ? '<small>Texted</small>' : ''}</div></div>`;
+      }).join('') : '<p class="quote">Nobody here yet.</p>'}</div>`;
+  } else if (S.tab === 'prices') {
+    h = `<p>Set what you charge. Higher prices earn more per hour, but some people won't book. Regulars are more forgiving than new clients. Comfort upgrades, a higher rating and classes raise what people will accept. Materials come out of every appointment.</p>`;
+    h += Object.keys(SERVICES).map(k => {
+      const s = SERVICES[k];
+      if (!needsMet(k)) return `<div class="price-row"><div><b>${s.name}</b> <small class="locked">· ${dur(s.min)}</small><br><span class="locked">Needs ${missing(k).join(' and ')}</span></div></div>`;
+      const [c, label] = priceTag(k);
+      return `<div class="price-row"><div><b>${s.name}</b> <small class="locked">· ${dur(s.min)} · materials ${money(s.mat)}${s.regularOnly ? ' · regulars only' : ''}</small><br><small style="color:var(--ink-soft)">Going rate ≈ ${money(fairPrice(k))} · you net <b>${money(perHour(k))}/hr</b></small></div>
+        <span class="pill ${c}">${label}</span>
+        <div class="ctl"><button type="button" data-price="${k}" data-d="-5" aria-label="Lower ${s.name} price">−</button><b>${money(S.prices[k])}</b><button type="button" data-price="${k}" data-d="5" aria-label="Raise ${s.name} price">+</button></div></div>`;
+    }).join('');
+  } else if (S.tab === 'marketing') {
+    h = `<p>Marketing brings more booking requests every morning. It's charged at the end of each day. Snapping an Instagram photo of each finished look builds buzz, which makes every marketing dollar go further. Buzz fades if you stop posting. Fill the book past what one chair can hold and people start getting turned away. That's your sign to grow.</p>
+      <div class="item"><b>Instagram buzz: ${Math.round(S.ig * 100)}%</b><span class="bar" style="margin-top:4px"><i style="width:${S.ig * 100}%;background:#b4577a"></i></span><span>Marketing reach right now: ×${mktMult().toFixed(2)}</span></div><div class="grid">` +
+      MARKETING.map((m, i) => `<button class="item${S.mkt === i ? ' on' : ''}" type="button" data-mkt="${i}" aria-pressed="${S.mkt === i}"><b>${m.name}</b><span>${m.desc}</span><em>${m.cost ? money(m.cost) + ' / day' : 'Free'}${S.mkt === i ? ' · Running' : ''}</em></button>`).join('') + '</div>';
+  } else if (S.tab === 'experience') {
+    h = `<p>Small comforts let clients wait a little longer when you run behind, raise tips, and let you charge more. They come with you when you move.</p><div class="grid">${EXPERIENCE.map(itemBtn).join('')}</div>`;
+  } else if (S.tab === 'decorate') {
+    const sw = (list, kind, css) => `<div class="swatches">${list.map(x => { const own = S.decoOwned[x.id + kind] || x.cost === 0; return `<button class="swatch" type="button" data-deco="${kind}" data-val="${x.id}" aria-pressed="${S.deco[kind] === x.id}" ${!own && S.cash < x.cost ? 'disabled' : ''}><i style="background:${css(x)}"></i>${x.name}<span>${own ? (S.deco[kind] === x.id ? 'In use' : 'Owned') : money(x.cost)}</span></button>`; }).join('')}</div>`;
+    h = `<div class="deco"><p>Make the room yours. Paint, floors and shampoo bowls are just for looks. Once you buy one, you can switch back to it for free.</p>
+      <h3>Wall paint</h3>${sw(PAINTS, 'paint', x => x.c)}<h3>Flooring</h3>${sw(FLOORS, 'floor', x => x.css)}<h3>Shampoo bowl</h3>${sw(BOWLS, 'bowl', x => x.c)}</div>`;
+  } else if (S.tab === 'equipment') {
+    h = `<div class="grid">${EQUIP.filter(x => (!x.stage || S.stage >= x.stage) && (!x.req || S.owned[x.req] || S.owned[x.id])).map(itemBtn).join('')}</div>`;
+  } else if (S.tab === 'classes') {
+    h = `<p>Advanced education takes Alisha off the floor. While she's in class, her chair can't take bookings, and if she works alone the suite closes. Rent still comes due. Afterward, clients will pay more for the services she trained in, and some classes unlock new services.</p><div class="grid">` +
+      CLASSES.map(c => {
+        const done = S.classes[c.id], active = S.classId === c.id, blocked = !done && !active && (S.classId || S.cash < c.cost || (c.req && !S.owned[c.req]));
+        const status = done ? '<span class="class-status pos">Certified</span>' : active ? `<span class="class-status">${S.day < S.classStart ? `Starts Day ${S.classStart}` : `In class · day ${S.day - S.classStart + 1} of ${c.days}`}</span>` : '';
+        return `<div class="person"><header><h4>${c.name}</h4><span class="pill fair">${c.days} day${c.days > 1 ? 's' : ''}</span></header>
+          <div class="quote">${c.brand}</div><span style="font-size:13px">${c.effect}</span>
+          ${c.req && !S.owned[c.req] && !done ? `<small class="locked">Needs ${NEED_NAMES[c.req]} first.</small>` : ''}
+          <div class="act">${status || `<button class="btn primary" type="button" data-enroll="${c.id}" ${blocked ? 'disabled' : ''}>Enroll · ${money(c.cost)}</button>`}</div></div>`;
+      }).join('') + '</div>';
+  } else if (S.tab === 'team') {
+    const wages = S.staff.reduce((a, s) => a + s.wage, 0);
+    h = `<p>Each stylist works one station and takes bookings. Interviews only tell you so much. Watch their files: slow stylists put you behind schedule, and complaints, call-outs and drama drag the whole team down. Good people quit when the mood turns toxic. Firing costs two days' wages.</p>
+      <h2 style="font-family:var(--display);font-weight:400;font-size:18px;margin:4px 0 0">Your team <small style="font-family:var(--body);color:var(--ink-soft)">${S.staff.length} of ${S.stationCount - 1} stations filled · ${money(wages)} / day</small></h2>`;
+    h += S.staff.length ? `<div class="grid">${S.staff.map(personCard).join('')}</div>` : '<p>No one yet. Alisha is running the floor alone.</p>';
+    h += `<h2 style="font-family:var(--display);font-weight:400;font-size:18px;margin:8px 0 0">Applicants <small style="font-family:var(--body);color:var(--ink-soft)">New faces every morning</small></h2><div class="grid">` +
+      S.candidates.map(c => `<div class="person"><header><h4>${esc(c.name)}</h4><span class="pill fair">${c.years} yr${c.years > 1 ? 's' : ''} experience</span></header>${c.notes.map(n => `<div class="quote">“${esc(n)}”</div>`).join('')}<div class="act"><button class="btn primary" type="button" data-hire="${c.id}" ${S.staff.length >= S.stationCount - 1 ? 'disabled' : ''}>Hire · ${money(c.wage)} / day</button></div></div>`).join('') + '</div>';
+  } else if (S.tab === 'books') {
+    const B = S.books, earned = B.svc + B.tips + B.loc, spent = B.rent + B.wages + B.mat + B.mkt + B.upg + B.cls + B.exp + B.sev, net = earned - spent;
+    const ln = (k, v) => `<div class="ln"><span>${k}</span><b>${money(v)}</b></div>`;
+    h = `<div class="mcards">
+        <div class="mcard"><small>Cash on hand</small><b class="${S.cash < 0 ? 'neg' : ''}">${money(S.cash)}</b></div>
+        <div class="mcard"><small>Earned, all time</small><b>${money(earned)}</b></div>
+        <div class="mcard"><small>Spent, all time</small><b>${money(spent)}</b></div>
+        <div class="mcard"><small>Net since opening</small><b class="${net < 0 ? 'neg' : 'pos'}">${money(net)}</b></div>${S.loan ? `<div class="mcard"><small>Loan balance</small><b class="neg">${money(S.loan.owed)}</b></div>` : ''}</div>
+      <div class="chartbox"><b style="font-size:14px">Daily profit</b> <small style="color:var(--ink-soft)">last ${Math.min(14, S.history.length)} days</small>${chartSvg()}</div>
+      <div class="ledger">
+        <div class="col"><h4>Money in</h4>${ln('Services', B.svc)}${ln('Tips', B.tips)}${S.locations.length || B.loc ? ln('Other locations (net)', B.loc) : ''}${ln('Total', earned)}</div>${B.loanIn ? `<div class="col"><h4>Loans</h4>${ln('Borrowed', B.loanIn)}${ln('Paid back', B.loanPay)}${ln('Still owed', S.loan ? S.loan.owed : 0)}</div>` : ''}
+        <div class="col"><h4>Money out</h4>${ln('Rent', B.rent)}${ln('Wages & crew', B.wages)}${ln('Materials', B.mat)}${ln('Marketing', B.mkt)}${ln('Upgrades & decor', B.upg)}${ln('Classes', B.cls)}${ln('Expansion', B.exp)}${B.sev ? ln('Severance & managers', B.sev) : ''}${ln('Total', spent)}</div>
+      </div><p>You started with ${money(S.startCash || START_CASH)} in savings.</p>`;
+  } else if (S.tab === 'growth') {
+    const avgProfit = S.history.length ? S.history.slice(-5).reduce((a, x) => a + x.profit, 0) / Math.min(5, S.history.length) : 0;
+    h = `<p>Growing costs money every single day, whether the chairs are full or not. Grow when you're turning people away, not before.</p>`;
+    if (S.stage === 0) {
+      const G = salonReadiness();
+      h += `<div class="ready ${G.box}"><h4>Ready for a full salon? <span class="verdict ${G.cls_}">${G.word}</span></h4>
+        ${meterHtml(G.reg, G.fresh, DAY_MIN * 2, DAY_MIN)}
+        <span style="font-size:14px">The line marks what Alisha's chair can hold. A salon pays off only when demand spills well past it: about <b>${dur(Math.max(0, Math.round(G.overflow / 15) * 15))}</b> a day would go to new stylists. Each stylist needs about 6 booked hours to cover their wage.</span>
+        <span style="font-size:14px">People who couldn't get in, last 5 days: <b>${recent('noroom')}</b>. Average profit, last 5 days: <b>${money(avgProfit)}</b>.</span>
+        <span style="font-size:14px">The catch: rent jumps to ${money(STAGES[1].rent)} a day, stylists cost about $100 a day each, and clients with low loyalty won't follow you to a new address. You can't move back.</span>
+        <div class="act">${confirmGrow === 'salon' ? `<button class="btn ${G.cls_ === 'ok' ? 'primary' : 'danger'}" type="button" data-grow="salon">Sign the salon lease · ${money(SALON_COST)}</button><button class="btn" type="button" data-growcancel="1">Not yet</button>` : `<button class="btn primary" type="button" data-askgrow="salon" ${S.cash < SALON_COST ? 'disabled' : ''}>Move into a full salon · ${money(SALON_COST)}</button>`}</div></div>`;
+    }
+    h += `<div class="grid">`;
+    if (S.stage !== 0) {
+      h += `<div class="item owned"><b>Full salon</b><span>${S.stationCount} stations in Lakewood.</span><em>Open</em></div>`;
+      const empty = S.stationCount - 1 - S.staff.length, idle = recent('idleHrs');
+      if (S.stationCount < 8) h += `<button class="item" type="button" data-grow="expand" ${S.cash < EXPAND_COST ? 'disabled' : ''}><b>Add two stations</b><span>Room for two more stylists. ${empty > 0 ? `You still have ${empty} empty station${empty > 1 ? 's' : ''}.` : ''} Stylist chairs sat idle ${Math.round(idle)} hours in the last 5 days.</span><em>${money(EXPAND_COST)}</em></button>`;
+      if (S.locations.length < LOCATION_NAMES.length) h += `<button class="item" type="button" data-grow="loc" ${S.cash < LOCATION_COST ? 'disabled' : ''}><b>Open in ${LOCATION_NAMES[S.locations.length]}</b><span>A new shop with a hired manager. It starts with no clients and loses money for its first week or two while it builds a following. Your average profit over the last 5 days: <b>${money(avgProfit)}</b>.</span><em>${money(LOCATION_COST)}</em></button>`;
+    }
+    h += '</div>';
+    if (S.locations.length) h += `<div class="grid">${S.locations.map((l, i) => `<div class="person"><img class="loc-sign" src="mbs-sign.jpg" alt=""><header><h4>${l.name}</h4><span class="pill ${l.last ? (l.last.profit >= 0 ? 'bargain' : 'high') : 'fair'}">${l.last ? money(l.last.profit) + ' yesterday' : 'Just opened'}</span></header>${(l.days || 0) < 10 ? `<small class="locked">Building a client base: ${Math.round(Math.min(1, 0.3 + 0.07 * (l.days || 0)) * 100)}%</small>` : ''}<div class="facts"><div><span>Manager</span><b>${esc(l.mgr.name)}</b></div><div><span>Revenue</span><b>${l.last ? money(l.last.rev) : '—'}</b></div></div>${l.last && l.last.note ? `<div class="quote">${esc(l.last.note)}</div>` : ''}<div class="act"><button class="btn" type="button" data-mgr="${i}" ${S.cash < 500 ? 'disabled' : ''}>Replace manager · $500</button></div></div>`).join('')}</div>`;
+    h += `<div class="ready ${S.loan ? 'go-risk' : ''}"><h4>Business loan</h4>${S.loan
+      ? `<span style="font-size:14px">You owe <b>${money(S.loan.owed)}</b>. ${money(S.loan.pay)} comes out every night, good day or bad.</span>`
+      : `<span style="font-size:14px">Get ${money(LOAN.amount)} today and pay back ${money(LOAN.owed)} at ${money(LOAN.pay)} a day. Handy for growing sooner, and a trap if the new chairs sit empty.</span><div class="act"><button class="btn" type="button" data-loan="1">Take the loan</button></div>`}</div>`;
+    if (S.locations.length === LOCATION_NAMES.length) h += '<p><b>Four Manhattan Beauty Shops.</b> From one private suite to a Denver-area brand. Keep the rating up and the drama down.</p>';
+  }
+  $('pane').innerHTML = h; paneDirty = false;
+}
+
+/* ================= live HUD ================= */
+const CLIPS = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), a: Math.random() * Math.PI, l: 6 + Math.random() * 10, c: Math.random() }));
+let messW = 0, messH = 0, lastDirt = -1;
+function drawMess() {
+  const cv = $('mess'), wrap = $('stationsWrap'), w = wrap.clientWidth, h = wrap.clientHeight;
+  if (Math.abs(S.dirt - lastDirt) < 0.01 && w === messW && h === messH) return;
+  lastDirt = S.dirt; messW = w; messH = h;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineCap = 'round';
+  for (let i = 0; i < Math.floor(S.dirt * CLIPS.length); i++) {
+    const k = CLIPS[i], x = k.x * w, y = k.y * h;
+    g.strokeStyle = k.c < 0.5 ? 'rgba(40,28,20,.75)' : k.c < 0.8 ? 'rgba(120,80,40,.7)' : 'rgba(210,180,120,.8)'; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(k.a) * k.l, y - 6, x + Math.cos(k.a) * k.l * 1.6, y + Math.sin(k.a) * k.l); g.stroke();
+  }
+}
+let lastNowPx = -1;
+function renderLive() {
+  const now = tMin();
+  $('hDay').textContent = S.day;
+  $('hClock').textContent = clock(Math.floor(now / 5) * 5) + (now > DAY_MIN ? ' · late' : '');
+  $('hCash').textContent = money(S.cash);
+  $('cashStat').classList.toggle('neg', S.cash < 0);
+  $('hClients').textContent = S.clients.length;
+  $('hRate').textContent = S.rating.toFixed(1) + ' ★';
+  $('hMorale').textContent = moraleLabel();
+  $('hEnergy').textContent = Math.round(S.energy * 100) + '%';
+  $('energyStat').classList.toggle('bad', S.energy < 0.35);
+  $('energyStat').classList.toggle('warn', S.energy >= 0.35 && S.energy < 0.6);
+  $('hClean').textContent = cleanLabel();
+  $('cleanStat').classList.toggle('warn', S.dirt >= 0.45 && S.dirt < 0.7);
+  $('cleanStat').classList.toggle('bad', S.dirt >= 0.7);
+  const sb = $('sweepBtn'); sb.classList.toggle('urgent', S.dirt >= 0.6); sb.disabled = !running; sb.textContent = sweepLock > 0 ? 'Sweeping…' : 'Sweep up';
+  $('dayFill').style.width = Math.min(100, now / DAY_MIN * 100) + '%';
+  S.waiting.forEach(a => { const el = $('pat-' + a.id); if (el) { const f = clamp((a.deadline - now) / (a.deadline - a.arrived), 0, 1); el.style.width = f * 100 + '%'; el.classList.toggle('low', f < 0.3); } });
+  S.seats.forEach((a, i) => { const el = $('prog-' + i); if (el && a) el.style.width = Math.min(100, a.progress / a.need * 100) + '%'; });
+  S.texts.forEach(x => { const el = $('tx-' + x.id); if (el) el.style.width = clamp((x.expires - tMin()) / 40, 0, 1) * 100 + '%'; });
+  document.querySelectorAll('.tl-now').forEach(el => (el.style.left = Math.min(100, now / DAY_MIN * 100) + '%'));
+  drawMess();
+  const bucket = Math.floor(S.cash / 25);
+  if (bucket !== lastCashBucket) { lastCashBucket = bucket; paneDirty = true; }
+}
+let last = 0, wasIdle = false;
+const isIdle = () => S.phase === 'open' && !S.seats.some(Boolean) && !S.waiting.length && !S.texts.length;
+function frame(ts) {
+  const dt = Math.min(0.1, (ts - (last || ts)) / 1000); last = ts;
+  if (running && !paused) {
+    const idle = isIdle();
+    if (idle !== wasIdle) { wasIdle = idle; dirty = true; }
+    const steps = idle ? 5 : 1;
+    for (let k = 0; k < steps && running; k++) tick(dt);
+  }
+  if (dirty) render();
+  if (paneDirty && !document.activeElement?.closest?.('#pane')) renderPane();
+  renderLive();
+  renderCoach();
+  renderGoal();
+  $('pauseBtn').hidden = !(running && S.phase === 'open');
+  requestAnimationFrame(frame);
+}
+
+/* ================= UI plumbing ================= */
+let toastTimer;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2800); }
+function showModal(html) { $('modalCard').innerHTML = html; $('modal').hidden = false; const b = $('modalCard').querySelector('button'); if (b) b.focus(); }
+function hideModal() { $('modal').hidden = true; }
+function intro(cont) {
+  showModal(`<img class="hero-sign" src="mbs-sign.jpg" alt="Manhattan Beauty Shop, by appointment only" width="960" height="530"><h3>Unhurried, intentional, and entirely yours</h3>
+    <p>You're Alisha, master stylist. The shop is named for an old sign you found at a garage sale. Today it's one private suite in Lakewood, and six loyal clients followed you here.</p>
+    <ul>
+      <li><b>Mornings:</b> answer booking requests and fit them into the day. Long services pay more, but bang trims and root touch-ups keep regulars loyal.</li>
+      <li><b>During the day:</b> clients arrive for their time. Seat them quickly, snap an Instagram photo, sweep up the clippings, and answer same-day texts if you can fit them in.</li>
+      <li><b>Between days:</b> set prices, market, take classes, upgrade, and decorate. When the book overflows, grow into a salon.</li>
+    </ul>
+    <button class="go" id="startBtn" type="button">${cont ? `Back to Day ${S.day}` : 'Open the appointment book'}</button>`);
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (!t) { const st = e.target.closest('.station.target'); if (st && S.selected) seat(S.selected, +st.dataset.station); return; }
+  const d = t.dataset;
+  if (t.id === 'startBtn' || t.id === 'nextDay') return beginPlan();
+  if (t.id === 'examStart') return examQ(0);
+  if (t.id === 'skipTut') return skipTutorial();
+  if (t.id === 'internStart') { S.chapter = 'intern'; S.day = 1; S.planned = false; save(); return beginPlan(); }
+  if (t.id === 'gradBtn') return graduate();
+  if (d.exam) { const [i, j] = d.exam.split(':').map(Number); if (j !== EXAM[i].a) return examQ(i, true); return i + 1 < EXAM.length ? examQ(i + 1) : (prac = [], pracOrder = [], practical()); }
+  if (d.prac) {
+    if (d.prac !== PRACTICAL[prac.length]) { prac = []; return practical(`The examiner stops you. \u201c${d.prac}\u201d isn't next. Start the service over.`); }
+    prac.push(d.prac); return prac.length === PRACTICAL.length ? licensed() : practical();
+  }
+  if (d.tipok) { S.seen['tip_' + d.tipok] = 1; coachId = undefined; return; }
+  if (d.lease) { confirmLease = true; return renderPane(); }
+  if (d.leasecancel) { confirmLease = false; return renderPane(); }
+  if (d.leaseok) { confirmLease = false; return graduate(); }
+  if (d.cfilter) { clientFilter = d.cfilter; return renderPane(); }
+  if (d.nudge) return nudge(d.nudge);
+  if (d.loan) return takeLoan();
+  if (d.hopen || d.hclose) {
+    const H = { ...(S.hoursNext || S.hours) };
+    if (d.hopen) H.open = +d.hopen; else H.close = +d.hclose;
+    S.hoursNext = (H.open === S.hours.open && H.close === S.hours.close) ? null : H;
+    save(); return renderPane();
+  }
+  if (d.askgrow) { confirmGrow = d.askgrow; return renderPane(); }
+  if (d.growcancel) { confirmGrow = null; return renderPane(); }
+  if (t.id === 'openBtn') return openSalon();
+  if (t.id === 'skipBtn') return endDay();
+  if (t.id === 'pauseBtn') return pauseGame(false);
+  if (t.id === 'resumeBtn') return resumeGame();
+  if (t.id === 'closeEarly') { S.texts = []; return endDay(); }
+  if (d.taccept) return acceptText(d.taccept);
+  if (d.tdecline) return declineText(d.tdecline);
+  if (t.id === 'acceptAll') { [...S.requests].forEach(r => accept(r.id, true)); dirty = true; save(); return; }
+  if (t.id === 'sweepBtn') return sweep();
+  if (t.id === 'overBtn' || t.id === 'resetBtn') {
+    if (t.id === 'resetBtn' && !d.sure) { d.sure = '1'; t.textContent = 'Tap again to erase your progress'; setTimeout(() => { t.textContent = 'Start over'; delete t.dataset.sure; }, 3000); return; }
+    try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
+    S = fresh(); applyDeco(); running = false; coachId = undefined; dirty = paneDirty = true; routeIntro(false); return;
+  }
+  if (d.accept) { accept(d.accept); save(); }
+  else if (d.decline) { decline(d.decline); save(); }
+  else if (d.unbook) { unbook(d.unbook); save(); }
+  else if (d.seat) tapClient(d.seat);
+  else if (d.seatat && S.selected) seat(S.selected, +d.seatat);
+  else if (d.collect) collect(+d.collect);
+  else if (d.post) post(+d.post);
+  else if (d.buy) buy(d.buy);
+  else if (d.enroll) enroll(d.enroll);
+  else if (d.deco) decorate(d.deco, d.val);
+  else if (d.tab) { S.tab = d.tab; renderPane(); if (t.id === 'cashStat') $('manage').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  else if (d.price) { S.prices[d.price] = clamp(S.prices[d.price] + +d.d, 5, 800); renderPane(); const b = document.querySelector(`[data-price="${d.price}"][data-d="${d.d}"]`); if (b) b.focus(); dirty = true; save(); }
+  else if (d.mkt) { S.mkt = +d.mkt; renderPane(); save(); }
+  else if (d.hire) hire(d.hire);
+  else if (d.askfire) { confirmFire = d.askfire; renderPane(); }
+  else if (d.cancel) { confirmFire = null; renderPane(); }
+  else if (d.fire) fire(d.fire);
+  else if (d.grow === 'salon') upgradeToSalon();
+  else if (d.grow === 'expand') expandFloor();
+  else if (d.grow === 'loc') openLocation();
+  else if (d.mgr) replaceManager(+d.mgr);
+});
+
+const saved = load();
+S = saved || fresh();
+applyDeco();
+applyHours();
+routeIntro(!!saved);
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
