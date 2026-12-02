@@ -196,6 +196,7 @@ button.item:not(:disabled):hover { border-color: var(--brass); }
 .pos { color: var(--leaf); } .neg { color: var(--danger); }
 footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--ink-soft); }
 footer a { color: var(--sign-red); font-weight: 700; }
+footer .ver { margin-left: auto; font-variant-numeric: tabular-nums; }
 footer button { background: none; border: 0; text-decoration: underline; color: var(--ink-soft); padding: 0; }
 @media (prefers-reduced-motion: reduce) { .collect, .float { animation: none; } }
 /* appointment book */
@@ -343,6 +344,7 @@ img { max-width: 100%; }
 
   <footer>
     <span>A little game from <a href="https://manhattanbeautyshop.com" target="_blank" rel="noopener">Manhattan Beauty Shop</a>. Progress saves in this browser. Want the real thing? <a href="https://manhattanbeautyshop.glossgenius.com" target="_blank" rel="noopener">Book with Alisha</a>.</span>
+    <span class="ver" id="gameVersion">v1.0</span>
     <button id="resetBtn" type="button">Start over</button>
   </footer>
 </div>
